@@ -37,6 +37,13 @@ const FINDING_TITLES = [
   'عدم تفعيل التحقق بخطوتين للإدارة', 'نسخ احتياطي غير مشفّر', 'بروتوكول TLS 1.0 ما زال مفعّلًا',
   'حماية من هجمات القوة الغاشمة غير مفعّلة', 'معلومات إصدار الخادم ظاهرة في الترويسة', 'سكربت إداري قديم قابل للتنفيذ',
 ];
+// A finding carries a CVE only when a real published record matches it, and the
+// score is the one in that record. An invented identifier is worse than none.
+// CVE-2023-0286: OpenSSL X.400 type confusion, NVD base score 7.4.
+const REAL_CVE = {
+  'نسخة قديمة من OpenSSL تحتوي ثغرة معروفة': { cve: 'CVE-2023-0286', cvss: 7.4 },
+};
+
 const SEVS = ['حرج', 'مرتفع', 'متوسط', 'منخفض'];
 const FSTAT = ['مفتوح', 'قيد المعالجة', 'تم الإصلاح', 'مقبول'];
 
@@ -80,9 +87,11 @@ function seedDatabase() {
   sevPlan.forEach((sev, i) => {
     const a = pick(assets);
     const status = i < 9 ? 'مفتوح' : i - 9 < fixedCount ? 'تم الإصلاح' : i < fixedCount + 35 ? 'قيد المعالجة' : i < fixedCount + 49 ? 'مقبول' : 'مفتوح';
+    const title = pick(FINDING_TITLES);
+    const real = REAL_CVE[title];
     run('INSERT INTO findings (ref,title,asset_id,severity,cve,cvss,discovered_at,status,owner) VALUES (?,?,?,?,?,?,?,?,?)',
-      `FND-${1200 + i}`, pick(FINDING_TITLES), a.id, sev,
-      rnd() < 0.6 ? `CVE-2025-${ri(1000, 9999)}` : '—', Math.round((sev === 'حرج' ? ri(90, 98) : sev === 'مرتفع' ? ri(70, 89) : sev === 'متوسط' ? ri(45, 69) : ri(15, 40)) / 10 * 10) / 10,
+      `FND-${1200 + i}`, title, a.id, sev,
+      real ? real.cve : '—', real ? real.cvss : null,
       dayAgo(ri(0, 120), ri(1, 22)), status, pick(ANALYSTS)[0]);
   });
 

@@ -12,6 +12,7 @@ import { loginPage } from './src/views/login.js';
 import * as admin from './src/views/admin.js';
 import { analystApp, ownerApp } from './src/views/mobile.js';
 import { confirmPage, noticePage, findingFormPage } from './src/views/forms.js';
+import { doc, esc } from './src/views/layout.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -43,6 +44,29 @@ function readBody(req) {
     req.on('end', () => resolve(new URLSearchParams(raw)));
     req.on('error', reject);
   });
+}
+
+
+// Never print the exception to the operator: log it, show a titled page with a
+// sentence, and turn a constraint violation into a refusal instead of a 500.
+function failure(res, user, err) {
+  console.error(err);
+  const msg = String((err && err.message) || '');
+  const linked = /FOREIGN KEY/i.test(msg);
+  const duplicate = /UNIQUE/i.test(msg);
+  const notAllowed = /CHECK/i.test(msg);
+  const sentence = linked
+    ? 'مش ممكن نكمل العملية: فيه سجل مرتبط بالسجل ده، أو أصل مذكور فيها مش موجود.'
+    : duplicate
+      ? 'فيه سجل تاني بنفس القيمة دي، جرّب قيمة مختلفة.'
+      : notAllowed
+        ? 'القيمة دي مش مسموحة في الحقل ده.'
+        : 'حصل خطأ غير متوقع، والتفاصيل اتسجلت عندنا.';
+  const status = linked || duplicate || notAllowed ? 409 : 500;
+  const body = user
+    ? noticePage({ user, heading: 'مش ممكن نكمل العملية', message: sentence, backHref: '/app', backLabel: 'رجوع للوحة' })
+    : doc({ title: 'حصل خطأ · حصن', body: `<main class="section"><h1>حصل خطأ غير متوقع</h1><p>${esc(sentence)}</p><p><a class="btn btn-cta" href="/">الرئيسية</a></p></main>` });
+  sendHtmlRaw(res, localize(body, getLang()), status);
 }
 
 const NOW = () => new Date().toISOString().slice(0, 19).replace('T', ' ');
@@ -294,7 +318,7 @@ const server = http.createServer(async (req, res) => {
         redirect(res, '/app/admin?msg=' + encodeURIComponent('تم حفظ الإعدادات'));
         return;
       }
-      sendHtml(res, '<p>الصفحة غير موجودة</p>', 404);
+      sendHtml(res, noticePage({ user, heading: 'الصفحة غير موجودة', message: 'الرابط ده مش موجود في اللوحة.', backHref: '/app', backLabel: 'رجوع للوحة' }), 404);
       return;
     }
 
@@ -336,10 +360,12 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    sendHtml(res, '<p>الصفحة غير موجودة</p>', 404);
+    const body404 = user
+      ? noticePage({ user, heading: 'الصفحة غير موجودة', message: 'الرابط ده مش موجود.', backHref: '/', backLabel: 'الرئيسية' })
+      : doc({ title: 'الصفحة غير موجودة · حصن', body: '<main class="section"><h1>الصفحة غير موجودة</h1><p>الرابط ده مش موجود.</p><p><a class="btn btn-cta" href="/">الرئيسية</a></p></main>' });
+    sendHtmlRaw(res, localize(body404, getLang()), 404);
   } catch (e) {
-    console.error(e);
-    sendHtml(res, '<p>حدث خطأ غير متوقع</p>', 500);
+    failure(res, currentUser(req), e);
   }
 });
 

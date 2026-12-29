@@ -401,8 +401,8 @@ table.data tbody tr:hover { background: #fbfbff; }
 /* A warning state must not wear the pass colour. */
 .phone-row.warn span { color: #92400e; background: #fef3c7; border-color: #fde68a; }
 
-/* References and CVE ids stay on one line. */
-td.cell-muted, td .ref { white-space: nowrap; }
+/* References and CVE ids stay on one line; other cells may wrap so the table fits. */
+.cell-ref, .cell-cve { white-space: nowrap; }
 
 /* Logo lockup: mark plus wordmark, one weight everywhere. */
 .lockup { display: inline-flex; align-items: center; gap: 8px; }
@@ -447,3 +447,6 @@ td.cell-muted, td .ref { white-space: nowrap; }
 .m-inline { display: flex; gap: 6px; align-items: center; width: 100%; margin-top: 8px; }
 .m-inline select { flex: 1; min-width: 0; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font: inherit; font-size: 12.5px; padding: 0 8px; }
 .m-btn-sm { height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--navy-700); background: var(--navy-700); color: #fff; font: inherit; font-size: 12px; font-weight: 700; }
+
+/* The finding title carries the sentence; keep it wide enough to read in one or two lines. */
+.data .cell-strong { min-width: 200px; }

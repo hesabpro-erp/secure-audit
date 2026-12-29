@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS checks (
 );
 CREATE TABLE IF NOT EXISTS findings (
   id INTEGER PRIMARY KEY, ref TEXT NOT NULL UNIQUE, title TEXT NOT NULL, asset_id INTEGER NOT NULL REFERENCES assets(id),
-  severity TEXT NOT NULL, cve TEXT NOT NULL, cvss REAL NOT NULL, discovered_at TEXT NOT NULL,
+  severity TEXT NOT NULL, cve TEXT NOT NULL, cvss REAL, discovered_at TEXT NOT NULL,
   status TEXT NOT NULL, owner TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS remediation (

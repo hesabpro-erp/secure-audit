@@ -213,12 +213,12 @@ export function findingsPage({ user, rows, stats, sev, opts, filters }) {
     <div class="table-wrap"><table class="data">
       <thead><tr><th>المرجع</th><th>الثغرة</th><th>الأصل</th><th>الخطورة</th><th>CVSS</th><th>CVE</th><th>اكتُشفت</th><th>المسؤول</th><th>الحالة</th><th></th></tr></thead>
       <tbody>${rows.map((f) => `<tr>
-        <td class="cell-muted">${esc(f.ref)}</td>
+        <td class="cell-muted cell-ref">${esc(f.ref)}</td>
         <td class="cell-strong">${esc(f.title)}</td>
         <td class="cell-muted">${esc(f.asset)}</td>
         <td>${sevChip(f.severity)}</td>
-        <td>${f.cvss}</td>
-        <td class="cell-muted">${esc(f.cve)}</td>
+        <td>${f.cvss ? Number(f.cvss).toFixed(1) : '—'}</td>
+        <td class="cell-muted cell-cve">${esc(f.cve)}</td>
         <td class="cell-muted">${arShortDate(f.discovered_at)}</td>
         <td class="cell-muted">${esc(f.owner)}</td>
         <td>${fstChip(f.status)}</td>
