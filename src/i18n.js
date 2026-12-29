@@ -277,7 +277,9 @@ const EN_I = indexBoth(EN);
 const DATA_I = indexBoth(DATA_EN);
 
 export function localize(html, lang) {
-  if (lang === 'ar') return html;
+  // One numeral system for the whole app, both languages: the counts come from
+  // Intl('en-US'), so a seeded "٤٤٣" in Arabic next to them reads as two apps.
+  if (lang === 'ar') return latinDigits(html);
   let out = html.replace(/<html([^>]*)>/, (m, attrs) => `<html${attrs
     .replace(/lang="[^"]*"/, 'lang="en"')
     .replace(/dir="[^"]*"/, 'dir="ltr"')}>`);

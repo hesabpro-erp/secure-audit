@@ -108,7 +108,7 @@ function seedDatabase() {
     .forEach(([nm, k, st, ev], i) => run('INSERT INTO integrations (id,name,kind,status,last_sync,events) VALUES (?,?,?,?,?,?)', i + 1, nm, k, st, dayAgo(ri(0, 2), ri(6, 22)), ev));
 
   [['brand_name', 'حصن'], ['support_phone', '0100 774 2211'], ['support_email', 'support@hisn.app'],
-    ['remediation_target', '90'], ['scan_window', '١٢ ص — ٥ ص'], ['footer_note', 'بيانات تجريبية للعرض.']]
+    ['remediation_target', '90'], ['scan_window', '12 ص — 5 ص'], ['footer_note', 'بيانات تجريبية للعرض.']]
     .forEach(([k, v]) => run('INSERT INTO settings (key,value) VALUES (?,?)', k, v));
 
   run('INSERT INTO users (id,name,email,password_hash,role,job_title,phone,photo,analyst_id,client_id) VALUES (?,?,?,?,?,?,?,?,?,?)',
