@@ -187,25 +187,23 @@ export function findingsPage({ user, rows, stats, sev, opts, filters }) {
     ${kpi('قيد المعالجة', num(stats.fixing), `${num(stats.open)} مفتوحة`)}
     ${kpi('مقبولة المخاطر', num(stats.accepted), 'بموافقة مالك الأصل')}
   </div>
-  <div class="grid-2">
-    <section class="card">
-      <div class="card-head"><h3>حسب الخطورة</h3></div>
-      <div class="card-body">
-        ${sev.map((s) => `<div class="stat-line"><span>${sevChip(s.severity)}</span><b>${num(s.n)} · ${num(s.fixed)} مُصلحة</b></div>`).join('')}
-      </div>
-    </section>
-    <section class="card"><div class="card-body">
-      <form class="filter-bar" method="get" action="/app/findings">
-        <input name="q" value="${esc(filters.q)}" placeholder="ابحث بالعنوان أو المرجع أو الأصل" />
-        <select name="severity"><option value="">كل الخطورات</option>${opts.severities.map((k) => `<option${filters.severity === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
-        <select name="status"><option value="">كل الحالات</option>${opts.statuses.map((k) => `<option${filters.status === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
-        <button class="btn" type="submit">تصفية</button>
-        <a class="btn btn-outline" href="/app/findings">إعادة ضبط</a>
-      </form>
-    </div></section>
-  </div>
+  <div class="card"><div class="card-body">
+    <form class="filter-bar" method="get" action="/app/findings">
+      <input name="q" value="${esc(filters.q)}" placeholder="ابحث بالعنوان أو المرجع أو الأصل" />
+      <select name="severity"><option value="">كل الخطورات</option>${opts.severities.map((k) => `<option${filters.severity === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
+      <select name="status"><option value="">كل الحالات</option>${opts.statuses.map((k) => `<option${filters.status === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
+      <button class="btn" type="submit">تصفية</button>
+      <a class="btn btn-outline" href="/app/findings">إعادة ضبط</a>
+    </form>
+  </div></div>
   <section class="card">
-    <div class="card-head"><h3>الثغرات</h3><span class="muted">${num(rows.length)} صف</span></div>
+    <div class="card-head">
+      <h3>الثغرات</h3>
+      <span class="muted" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        ${sev.map((s) => `${sevChip(s.severity)} <span class="cell-muted">${num(s.n)}</span>`).join(' ')}
+        <span class="cell-muted">· ${num(rows.length)} صف</span>
+      </span>
+    </div>
     <div class="table-wrap"><table class="data">
       <thead><tr><th>المرجع</th><th>الثغرة</th><th>الأصل</th><th>الخطورة</th><th>CVSS</th><th>CVE</th><th>اكتُشفت</th><th>المسؤول</th><th>الحالة</th></tr></thead>
       <tbody>${rows.map((f) => `<tr>
