@@ -2,6 +2,8 @@
 // they are and every response passes through localize(), which swaps known
 // Arabic text for English and flips the document to LTR.
 
+import { DATA_EN, MONTH_WORDS } from './i18n-data.js';
+
 export const LANGS = ['ar', 'en'];
 export const DEFAULT_LANG = 'ar';
 export const LANG_COOKIE = 'sa_lang';
@@ -172,26 +174,94 @@ const PATTERNS = [
   [/^(\d+)\s+(يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر)$/,
     (m, d, mon) => `${d} ${MONTHS_EN_SHORT[MONTHS_AR.indexOf(mon)]}`],
   [/^(.*) · حصن$/, (m, head) => `${translateText(head)} · Hisn`],
+  [/^(\d[\d,]*) من (\d[\d,]*)$/, (m, a, b) => `${a} of ${b}`],
+  [/^(\d[\d,]*) د$/, (m, n) => `${n} min`],
+  [/^(\d[\d,]*) ملاحظة$/, (m, n) => `${n} notes`],
+  [/^(\d[\d,]*) مفتوحة$/, (m, n) => `${n} open`],
+  [/^(\d[\d,]*) حرجة مفتوحة$/, (m, n) => `${n} critical open`],
+  [/^(\d[\d,]*) مهمة$/, (m, n) => `${n} tasks`],
+  [/^(\d[\d,]*) حساب$/, (m, n) => `${n} accounts`],
+  [/^(\d[\d,]*) فحص$/, (m, n) => `${n} checks`],
+  [/^(\d[\d,]*) صف$/, (m, n) => `${n} rows`],
+  [/^حمل العمل (\d+) من (\d+) · (.+)$/, (m, a, b, s2) => `Workload ${a} of ${b} · ${core(s2) || s2}`],
+  [/^(\d[\d,]*) ثغرة · تغطية (\d+)% · (.+)$/, (m, n, p, d) => `${n} findings · ${p}% coverage · ${core(d) || d}`],
+  [/^(\d[\d,]*) يحتاج متابعة$/, (m, n) => `${n} need follow-up`],
+  [/^(\d[\d,]*) يحتاج تحديث$/, (m, n) => `${n} need updating`],
+  [/^ثغرات تحتاج إجراءك \((\d+)\)$/, (m, n) => `Findings needing your action (${n})`],
+  [/^من (\d+)$/, (m, n) => `of ${n}`],
+  [/^(\d[\d,]*)% تغطية الفحص$/, (m, p) => `${p}% scan coverage`],
+  [/^(\d[\d,]*)% من الأصول$/, (m, p) => `${p}% of assets`],
+  [/^(\d[\d,]*)% نسبة النجاح$/, (m, p) => `${p}% success rate`],
+  [/^(\d[\d,]*) تم إصلاحها$/, (m, n) => `${n} fixed`],
+  [/^(\d[\d,]*) ثغرة مُصلحة$/, (m, n) => `${n} findings fixed`],
+  [/^(\d[\d,]*) من (\d[\d,]*) ثغرة$/, (m, a, b) => `${a} of ${b} findings`],
+  [/^(\d[\d,]*) بانتظار موافقة$/, (m, n) => `${n} awaiting approval`],
+  [/^(\d[\d,]*) قيد التشغيل$/, (m, n) => `${n} running`],
+  [/^(\d[\d,]*) متاح الآن$/, (m, n) => `${n} available now`],
+  [/^(\d[\d,]*) أصل$/, (m, n) => `${n} assets`],
+  [/^(\d[\d,]*) معرّض$/, (m, n) => `${n} exposed`],
+  [/^(\d[\d,]*) حرجة إجمالًا$/, (m, n) => `${n} critical in total`],
+  [/^(\d[\d,]*) ثغرة مفتوحة إجمالًا$/, (m, n) => `${n} open findings in total`],
+  [/^(\d[\d,]*) قاعدة تحت الفحص$/, (m, n) => `${n} databases under scan`],
+  [/^(\d[\d,]*) جهازًا مُدارًا$/, (m, n) => `${n} managed devices`],
+  [/^تغطية فحص (\d[\d,]*)%$/, (m, p) => `${p}% scan coverage`],
+  [/^(\d{1,2}) (ص|م) — (\d{1,2}) (ص|م)$/, (m, a, ap, b, bp) => `${a} ${ap === 'ص' ? 'am' : 'pm'} - ${b} ${bp === 'ص' ? 'am' : 'pm'}`],
+  [/^(الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت) (\d+) (\S+)$/, (m, wd, d, mon) => `${WEEKDAYS_EN[['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'].indexOf(wd)]} ${d} ${MONTHS_EN_SHORT[MONTHS_AR.indexOf(mon)] || mon}`],
+  [/^(.*) · © (\d{4}) حصن$/, (m, head, y) => `${core(head) || head} · © ${y} Hisn`],
 ];
 
 const ARABIC_INDIC = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9', '٪': '%' };
 
+// Keys are also indexed with Latin digits, so a string the seed wrote with Arabic-Indic
+// numerals still matches after the document-wide digit conversion.
+function indexBoth(map) {
+  const out = { ...map };
+  for (const [k, v] of Object.entries(map)) {
+    const k2 = latinDigits(k);
+    if (k2 !== k && out[k2] === undefined) out[k2] = v;
+  }
+  return out;
+}
+
 export function latinDigits(text) {
   return String(text).replace(/[٠-٩٪]/g, (c) => ARABIC_INDIC[c] || c);
+}
+
+function core(raw) {
+  const t = latinDigits(String(raw).trim());
+  if (!t) return null;
+  if (EN_I[t]) return EN_I[t];
+  if (DATA_I[t]) return DATA_I[t];
+
+  const ym = t.match(/^(\S+) (\d{4})$/);
+  if (ym && MONTH_WORDS[ym[1]]) return `${MONTH_WORDS[ym[1]]} ${ym[2]}`;
+
+  for (const [re, fn] of PATTERNS) {
+    const m = t.match(re);
+    if (m) return fn(...m);
+  }
+
+  const report = t.match(/^تقرير الأمان الشهري — (.+)$/);
+  if (report) { const inner = core(report[1]); return `Monthly security report — ${inner || report[1]}`; }
+
+  const num = t.match(/^(.*?)\s(\d+)$/);
+  if (num) { const base = core(num[1]); if (base) return `${base} ${num[2]}`; }
+
+  if (t.includes(' · ')) {
+    const parts = t.split(' · ');
+    const done = parts.map((x) => core(x));
+    if (done.some(Boolean)) return parts.map((x, i) => done[i] ?? x).join(' · ');
+  }
+  return null;
 }
 
 function translateText(raw) {
   const text = String(raw);
   const trimmed = text.trim();
   if (!trimmed) return text;
-  const hit = EN[trimmed];
-  if (hit) return text.replace(trimmed, hit);
-  for (const [re, fn] of PATTERNS) {
-    const m = trimmed.match(re);
-    if (m) return text.replace(trimmed, fn(...m));
-  }
-  if (/[\u0600-\u06FF]/.test(trimmed)) return text;
-  return text;
+  const out = core(trimmed);
+  if (out === null || out === undefined) return text;
+  return text.replace(trimmed, out);
 }
 
 function escAttr(value) {
@@ -199,6 +269,9 @@ function escAttr(value) {
 }
 
 // Translate a rendered page: html lang/dir, text nodes, and the attributes people read.
+const EN_I = indexBoth(EN);
+const DATA_I = indexBoth(DATA_EN);
+
 export function localize(html, lang) {
   if (lang === 'ar') return html;
   let out = html.replace(/<html([^>]*)>/, (m, attrs) => `<html${attrs
