@@ -1,5 +1,5 @@
 import { all, one } from './db.js';
-import { isoDate } from './format.js';
+import { isoDate, tzIso } from './format.js';
 
 export function kpis() {
   const assets = one('SELECT count(*) AS n FROM assets').n;
@@ -12,19 +12,24 @@ export function kpis() {
 }
 
 export function dailySeries(days = 14) {
-  const rows = all(`SELECT date(last_run) AS day, count(*) AS n FROM checks
-    WHERE date(last_run) >= date('now','localtime', ?) GROUP BY 1`, `-${days - 1} days`);
-  const found = all(`SELECT date(discovered_at) AS day, count(*) AS n FROM findings
-    WHERE date(discovered_at) >= date('now','localtime', ?) GROUP BY 1`, `-${days - 1} days`);
-  const m = new Map(rows.map((r) => [r.day, r.n]));
-  const f = new Map(found.map((r) => [r.day, r.n]));
-  const out = [];
-  for (let i = days - 1; i >= 0; i--) {
-    const d = new Date(); d.setDate(d.getDate() - i);
-    const k = isoDate(d);
-    out.push({ day: k, checks: m.get(k) || 0, findings: f.get(k) || 0 });
+  // Days are the product's days (Cairo), not the host's: bucket in JS with the same
+  // helper the row dates use, so the axis, the tooltips and the tables agree.
+  const today = tzIso(new Date());
+  const [y, mo, d0] = today.split('-').map(Number);
+  const keys = [];
+  for (let i = days - 1; i >= 0; i--) keys.push(new Date(Date.UTC(y, mo - 1, d0 - i)).toISOString().slice(0, 10));
+  const first = keys[0];
+  const m = new Map();
+  for (const r of all('SELECT last_run FROM checks')) {
+    const k = tzIso(r.last_run);
+    if (k >= first) m.set(k, (m.get(k) || 0) + 1);
   }
-  return out;
+  const f = new Map();
+  for (const r of all('SELECT discovered_at FROM findings')) {
+    const k = tzIso(r.discovered_at);
+    if (k >= first) f.set(k, (f.get(k) || 0) + 1);
+  }
+  return keys.map((k) => ({ day: k, checks: m.get(k) || 0, findings: f.get(k) || 0 }));
 }
 
 export function assets({ q = '', kind = '', env = '', status = '', limit = 40 } = {}) {

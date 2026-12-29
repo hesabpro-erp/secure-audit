@@ -10,7 +10,13 @@ export const DB_PATH = process.env.SA_DB || path.join(DB_DIR, 'secureaudit.db');
 
 fs.mkdirSync(DB_DIR, { recursive: true });
 export const db = new DatabaseSync(DB_PATH);
-db.exec('PRAGMA journal_mode = WAL;');
+try {
+  db.exec('PRAGMA journal_mode = WAL;');
+} catch {
+  // WAL keeps two sidecar files; on a volume that lost them (unclean restart) the
+  // pragma fails and the app would not boot at all. Fall back to the plain journal.
+  db.exec('PRAGMA journal_mode = DELETE;');
+}
 db.exec('PRAGMA foreign_keys = ON;');
 
 export const SCHEMA = `

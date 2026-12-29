@@ -5,6 +5,42 @@ const MONTHS = [
 
 const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
+// Stored timestamps are UTC instants written as "YYYY-MM-DD HH:mm:ss" with no
+// offset. They are read back in the product's timezone, never the host's, so the
+// same row renders the same way on a Cairo laptop and on a UTC server.
+export const APP_TZ = 'Africa/Cairo';
+const NAIVE = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/;
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
+export function toDate(input) {
+  if (input instanceof Date) return input;
+  const s = String(input);
+  if (NAIVE.test(s)) return new Date(s.replace(' ', 'T') + 'Z');
+  if (DATE_ONLY.test(s)) return new Date(s + 'T00:00:00Z');
+  return new Date(s);
+}
+
+const partsFmt = new Intl.DateTimeFormat('en-GB', {
+  timeZone: APP_TZ, year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false,
+});
+
+export function tzParts(input) {
+  const o = {};
+  for (const part of partsFmt.formatToParts(toDate(input))) o[part.type] = part.value;
+  const y = Number(o.year), m = Number(o.month), d = Number(o.day);
+  return {
+    y, m, d,
+    hh: Number(o.hour) % 24,
+    mm: Number(o.minute),
+    weekday: new Date(Date.UTC(y, m - 1, d)).getUTCDay(),
+  };
+}
+
+export function tzIso(input) {
+  const { y, m, d } = tzParts(input);
+  return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
 const nf = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 const nf2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -35,30 +71,30 @@ export function isoDate(date) {
 }
 
 export function arDate(input) {
-  const d = new Date(input);
-  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  const p = tzParts(input);
+  return `${p.d} ${MONTHS[p.m - 1]} ${p.y}`;
 }
 
 export function arShortDate(input) {
-  const d = new Date(input);
-  return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  const p = tzParts(input);
+  return `${p.d} ${MONTHS[p.m - 1]}`;
 }
 
 export function arDay(input) {
-  return DAYS[new Date(input).getDay()];
+  return DAYS[tzParts(input).weekday];
 }
 
 export function arDateTime(input) {
-  const d = new Date(input);
-  const hh = String(d.getHours()).padStart(2, '0');
-  const mm = String(d.getMinutes()).padStart(2, '0');
-  return `${arShortDate(d)} · ${hh}:${mm}`;
+  const p = tzParts(input);
+  const hh = String(p.hh).padStart(2, '0');
+  const mm = String(p.mm).padStart(2, '0');
+  return `${arShortDate(input)} · ${hh}:${mm}`;
 }
 
 export function daysAgo(n) {
   const d = new Date();
-  d.setHours(9, 0, 0, 0);
-  d.setDate(d.getDate() - n);
+  d.setUTCHours(9, 0, 0, 0);
+  d.setUTCDate(d.getUTCDate() - n);
   return d;
 }
 
@@ -66,8 +102,8 @@ export { MONTHS, DAYS };
 
 export function todayIso(offset = 0) {
   const d = new Date();
-  d.setHours(9, 0, 0, 0);
-  d.setDate(d.getDate() + offset);
+  d.setUTCHours(9, 0, 0, 0);
+  d.setUTCDate(d.getUTCDate() + offset);
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
   return `${d.getFullYear()}-${m}-${day}`;
