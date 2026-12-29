@@ -68,3 +68,11 @@ Seed facts for CVE work: 12 finding-title templates, 6 check names, 20 asset nam
 2. Arabic width sweep 375/768/1280/1920 with documentElement.scrollWidth + body.scrollWidth reported per page (RTL rule: viewport captures only, never full-page).
 3. CVEs last, only if run remains: real NVD-checked ids matching each of the 12 finding templates, CVSS from the record, blank where none.
 4. Five delete rules not yet checked on help-desk and farm-os (row control, named confirm, refusal on referenced records, not-found, self/last-admin guards).
+
+## Run 4 (7cfa874 + sweep)
+- Phone apps: analyst list has a per-finding status control posting to /m/agent/finding/:id with an ownership check (a finding not on that analyst's list is refused with a message); the old "update the first finding" form is gone. Owner app's scan request writes a scan_requests row (new table in db.js schema) and the app lists the owner's requests back to them; an empty note is refused.
+- scripts/sweep.mjs added: 15 pages x 4 widths x 2 languages. A non-200 fails the run BEFORE width/direction checks (a broken page is plain HTML with no direction and would otherwise pass). Last run: ALL GREEN, 120 checks, overflow 0, AR rtl / EN ltr, EN arabic tokens 1 (the toggle).
+- Numerals: one system both languages (latinDigits in localize for AR too); scan_window seed and stored row changed to Western digits.
+- Bidi: phone and email carry dir="ltr" + unicode-bidi isolate.
+- Phone width: console nav is a scrolling strip under 720px; shell/sidebar/main get min-width 0 so it does not blow the viewport.
+- Known: the seed still writes some Arabic-Indic digits in finding titles ("منفذ ٢٢") but localize converts them on render, so pages are consistent.
