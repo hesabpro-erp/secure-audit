@@ -198,7 +198,7 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       if (pathname === '/app/assets') {
-        const filters = { q: url.searchParams.get('q') || '', kind: url.searchParams.get('kind') || '', env: url.searchParams.get('env') || '', status: url.searchParams.get('status') || '' };
+        const filters = { q: url.searchParams.get('q') || '', kind: url.searchParams.get('kind') || '', env: url.searchParams.get('env') || '', status: url.searchParams.get('status') || '', page: url.searchParams.get('p') || '1' };
         const found = q.assets({ ...filters, limit: 40 });
         sendHtml(res, admin.assetsPage({
           user, rows: found.rows, total: found.total, stats: q.assetStats(), kinds: q.assetKinds(),
@@ -212,7 +212,7 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       if (pathname === '/app/checks') {
-        const filters = { kind: url.searchParams.get('kind') || '', status: url.searchParams.get('status') || '' };
+        const filters = { kind: url.searchParams.get('kind') || '', status: url.searchParams.get('status') || '', page: url.searchParams.get('p') || '1' };
         const found = q.checks({ ...filters, limit: 30 });
         sendHtml(res, admin.checksPage({
           user, rows: found.rows, total: found.total, stats: q.checkStats(),
@@ -321,7 +321,7 @@ const server = http.createServer(async (req, res) => {
         return redirect(res, '/app/admin?msg=' + encodeURIComponent('تم حذف الحساب'));
       }
       if (pathname === '/app/findings') {
-        const filters = { q: url.searchParams.get('q') || '', severity: url.searchParams.get('severity') || '', status: url.searchParams.get('status') || '' };
+        const filters = { q: url.searchParams.get('q') || '', severity: url.searchParams.get('severity') || '', status: url.searchParams.get('status') || '', page: url.searchParams.get('p') || '1' };
         const found = q.findings({ ...filters, limit: 30 });
         sendHtml(res, admin.findingsPage({
           user, rows: found.rows, total: found.total, stats: q.findingStats(), sev: q.severityBreakdown(),
@@ -330,7 +330,7 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       if (pathname === '/app/remediation') {
-        const filters = { status: url.searchParams.get('status') || '' };
+        const filters = { status: url.searchParams.get('status') || '', page: url.searchParams.get('p') || '1' };
         const found = q.remediation({ ...filters });
         sendHtml(res, admin.remediationPage({ user, rows: found.rows, total: found.total, stats: q.remediationStats(), opts: { statuses: ['rem:fixing', 'rem:awaiting', 'rem:fixed'] }, filters }));
         return;

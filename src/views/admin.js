@@ -1,5 +1,7 @@
-import { esc, icon, adminShell } from './layout.js';
+import { esc, icon, adminShell, pager } from './layout.js';
 import { num, pct, arShortDate, arDay } from '../format.js';
+import { pageOf } from '../pager.js';
+import { getLang } from '../i18n.js';
 
 const SEV = { 'sev:critical': 'red', 'sev:high': 'amber', 'sev:medium': 'navy', 'sev:low': 'grey' };
 const AST = { 'ast:healthy': 'green', 'ast:outdated': 'amber', 'ast:exposed': 'red', 'ast:review': 'navy' };
@@ -69,6 +71,8 @@ export function dashboardPage({ user, kpis, series, fstats, astats, activity, fi
 }
 
 export function assetsPage({ user, rows, total = rows.length, stats, kinds, opts, filters }) {
+  const paged = pageOf(rows, filters.page, 40);
+  const lang = getLang();
   const content = `
   <div class="kpi-grid">
     ${kpi('إجمالي الأصول', num(stats.total), 'مصنفة بالنوع والبيئة')}
@@ -87,10 +91,10 @@ export function assetsPage({ user, rows, total = rows.length, stats, kinds, opts
     </form>
   </div></div>
   <section class="card">
-    <div class="card-head"><h3>جرد الأصول</h3><span class="muted">${total > rows.length ? `${num(rows.length)} من ${num(total)}` : `${num(total)}`}</span></div>
+    <div class="card-head"><h3>جرد الأصول</h3><span class="muted">${total > paged.rows.length ? `${num(paged.rows.length)} من ${num(total)}` : `${num(total)}`}</span></div>
     <div class="table-wrap"><table class="data">
       <thead><tr><th>الكود</th><th>الأصل</th><th>النوع</th><th>البيئة</th><th>المالك</th><th>الخطورة</th><th>العنوان</th><th>الحالة</th><th></th></tr></thead>
-      <tbody>${rows.map((a) => `<tr>
+      <tbody>${paged.rows.map((a) => `<tr>
         <td class="cell-muted">${esc(a.code)}</td>
         <td class="cell-strong">${esc(a.name)}</td>
         <td>${chip(a.kind, 'navy')}</td>
@@ -102,6 +106,7 @@ export function assetsPage({ user, rows, total = rows.length, stats, kinds, opts
         <td><a class="row-del" href="/app/assets/${a.id}/delete" title="حذف">${icon('close', 14)}</a></td>
       </tr>`).join('')}</tbody>
     </table></div>
+    ${pager({ lang, path: '/app/assets', filters, page: paged.page, pages: paged.pages })}
   </section>`;
   return adminShell({ user, title: 'الأصول', active: '/app/assets', content });
 }
@@ -150,6 +155,8 @@ export function scopePage({ user, kinds, stats, settings, topAssets }) {
 }
 
 export function checksPage({ user, rows, total = rows.length, stats, opts, filters }) {
+  const paged = pageOf(rows, filters.page, 30);
+  const lang = getLang();
   const content = `
   <div class="kpi-grid">
     ${kpi('فحوصات مسجلة', num(stats.total), 'على كل الأصول')}
@@ -166,10 +173,10 @@ export function checksPage({ user, rows, total = rows.length, stats, opts, filte
     </form>
   </div></div>
   <section class="card">
-    <div class="card-head"><h3>سجل الفحوصات</h3><span class="muted">${total > rows.length ? `${num(rows.length)} من ${num(total)}` : `${num(total)}`}</span></div>
+    <div class="card-head"><h3>سجل الفحوصات</h3><span class="muted">${total > paged.rows.length ? `${num(paged.rows.length)} من ${num(total)}` : `${num(total)}`}</span></div>
     <div class="table-wrap"><table class="data">
       <thead><tr><th>الكود</th><th>الفحص</th><th>الأصل</th><th>النوع</th><th>آخر تشغيل</th><th>المدة</th><th>نتائج</th><th>الحالة</th></tr></thead>
-      <tbody>${rows.map((c) => `<tr>
+      <tbody>${paged.rows.map((c) => `<tr>
         <td class="cell-muted">${esc(c.code)}</td>
         <td class="cell-strong">${esc(c.name)}</td>
         <td>${esc(c.asset)}</td>
@@ -180,11 +187,14 @@ export function checksPage({ user, rows, total = rows.length, stats, opts, filte
         <td>${chip(c.status, c.status === 'chk:done' ? 'green' : c.status === 'chk:failed' ? 'red' : 'navy')}</td>
       </tr>`).join('')}</tbody>
     </table></div>
+    ${pager({ lang, path: '/app/checks', filters, page: paged.page, pages: paged.pages })}
   </section>`;
   return adminShell({ user, title: 'الفحوصات', active: '/app/checks', content });
 }
 
 export function findingsPage({ user, rows, total = rows.length, stats, sev, opts, filters }) {
+  const paged = pageOf(rows, filters.page, 30);
+  const lang = getLang();
   const content = `
   <div class="kpi-grid">
     ${kpi('إجمالي الثغرات', num(stats.total), `${num(stats.fixed)} تم إصلاحها`)}
@@ -207,12 +217,12 @@ export function findingsPage({ user, rows, total = rows.length, stats, sev, opts
       <h3>الثغرات</h3>
       <span class="muted" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         ${sev.map((s) => `${sevChip(s.severity)} <span class="cell-muted">${num(s.n)}</span>`).join(' ')}
-        <span class="cell-muted">·</span> <span class="cell-muted">${total > rows.length ? `${num(rows.length)} من ${num(total)}` : `${num(total)} صف`}</span>
+        <span class="cell-muted">·</span> <span class="cell-muted">${total > paged.rows.length ? `${num(paged.rows.length)} من ${num(total)}` : `${num(total)} صف`}</span>
       </span>
     </div>
     <div class="table-wrap"><table class="data">
       <thead><tr><th>المرجع</th><th>الثغرة</th><th>الأصل</th><th>الخطورة</th><th>CVSS</th><th>CVE</th><th>اكتُشفت</th><th>المسؤول</th><th>الحالة</th><th></th></tr></thead>
-      <tbody>${rows.map((f) => `<tr>
+      <tbody>${paged.rows.map((f) => `<tr>
         <td class="cell-muted cell-ref">${esc(f.ref)}</td>
         <td class="cell-strong">${esc(f.title)}</td>
         <td class="cell-muted">${esc(f.asset)}</td>
@@ -224,11 +234,14 @@ export function findingsPage({ user, rows, total = rows.length, stats, sev, opts
         <td>${fstChip(f.status)}</td>
       </tr>`).join('')}</tbody>
     </table></div>
+    ${pager({ lang, path: '/app/findings', filters, page: paged.page, pages: paged.pages })}
   </section>`;
   return adminShell({ user, title: 'الثغرات', active: '/app/findings', content });
 }
 
 export function remediationPage({ user, rows, total = rows.length, stats, opts, filters }) {
+  const paged = pageOf(rows, filters.page, 24);
+  const lang = getLang();
   const content = `
   <div class="kpi-grid">
     ${kpi('مهام المعالجة', num(stats.total), 'مرتبطة بالثغرات')}
@@ -244,10 +257,10 @@ export function remediationPage({ user, rows, total = rows.length, stats, opts, 
     </form>
   </div></div>
   <section class="card">
-    <div class="card-head"><h3>خطة المعالجة</h3><span class="muted">${total > rows.length ? `${num(rows.length)} من ${num(total)}` : `${num(total)}`}</span></div>
+    <div class="card-head"><h3>خطة المعالجة</h3><span class="muted">${total > paged.rows.length ? `${num(paged.rows.length)} من ${num(total)}` : `${num(total)}`}</span></div>
     <div class="table-wrap"><table class="data">
       <thead><tr><th>المرجع</th><th>الإجراء</th><th>الثغرة</th><th>الأصل</th><th>الخطورة</th><th>المسؤول</th><th>الاستحقاق</th><th>التقدم</th><th>الحالة</th></tr></thead>
-      <tbody>${rows.map((r) => `<tr>
+      <tbody>${paged.rows.map((r) => `<tr>
         <td class="cell-muted">${esc(r.ref)}</td>
         <td class="cell-strong">${esc(r.action)}</td>
         <td class="cell-muted">${esc(r.finding)}</td>
@@ -259,6 +272,7 @@ export function remediationPage({ user, rows, total = rows.length, stats, opts, 
         <td>${chip(r.status, r.status === 'rem:fixed' ? 'green' : r.status === 'rem:awaiting' ? 'grey' : 'amber')}</td>
       </tr>`).join('')}</tbody>
     </table></div>
+    ${pager({ lang, path: '/app/remediation', filters, page: paged.page, pages: paged.pages })}
   </section>`;
   return adminShell({ user, title: 'المعالجة', active: '/app/remediation', content });
 }

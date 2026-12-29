@@ -41,7 +41,7 @@ export function assets({ q = '', kind = '', env = '', status = '', limit = 40 } 
   const rows = all(`SELECT * FROM assets ${w.length ? 'WHERE ' + w.join(' AND ') : ''}
     ORDER BY CASE criticality WHEN 'crit:critical' THEN 0 WHEN 'crit:high' THEN 1 WHEN 'crit:medium' THEN 2 ELSE 3 END, id`, ...a);
   const matched = search(rows, q, (r) => [r.code, r.name, r.kind, r.env, r.owner, r.criticality, r.ip, r.status]);
-  return { rows: matched.slice(0, limit), total: matched.length };
+  return { rows: matched, total: matched.length };
 }
 export function assetStats() {
   return {
@@ -67,7 +67,7 @@ export function checks({ kind = '', status = '', limit = 30 } = {}) {
   if (status) { w.push('c.status = ?'); a.push(status); }
   const rows = all(`SELECT c.*, s.name AS asset, s.kind AS asset_kind FROM checks c JOIN assets s ON s.id = c.asset_id
     ${w.length ? 'WHERE ' + w.join(' AND ') : ''} ORDER BY c.last_run DESC`, ...a);
-  return { rows: rows.slice(0, limit), total: rows.length };
+  return { rows, total: rows.length };
 }
 export function checkStats() {
   return {
@@ -87,7 +87,7 @@ export function findings({ severity = '', status = '', q = '', limit = 30 } = {}
     ${w.length ? 'WHERE ' + w.join(' AND ') : ''}
     ORDER BY CASE f.severity WHEN 'sev:critical' THEN 0 WHEN 'sev:high' THEN 1 WHEN 'sev:medium' THEN 2 ELSE 3 END, f.discovered_at DESC`, ...a);
   const matched = search(rows, q, (f) => [f.ref, f.title, f.asset, f.severity, f.cvss, f.cve, f.discovered_at, f.owner, f.status]);
-  return { rows: matched.slice(0, limit), total: matched.length };
+  return { rows: matched, total: matched.length };
 }
 export function findingsTotal({ severity = '', status = '', q = '' } = {}) {
   const w = []; const a = [];
@@ -119,7 +119,7 @@ export function remediation({ status = '', limit = 24 } = {}) {
   const w = status ? 'WHERE r.status = ?' : '';
   const rows = all(`SELECT r.*, f.title AS finding, f.severity, s.name AS asset FROM remediation r
     JOIN findings f ON f.id = r.finding_id JOIN assets s ON s.id = f.asset_id ${w} ORDER BY r.due_day`, ...(status ? [status] : []));
-  return { rows: rows.slice(0, limit), total: rows.length };
+  return { rows, total: rows.length };
 }
 export function remediationStats() {
   return {

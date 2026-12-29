@@ -1,5 +1,6 @@
 import { getSetting } from '../db.js';
 import { dirOf, otherLang, getLang } from '../i18n.js';
+import { pagerHref } from '../pager.js';
 
 export function esc(value) {
   return String(value ?? '')
@@ -184,3 +185,33 @@ const DRAWER_JS = `<script>
   else ready();
 })();
 </script>`;
+
+
+// The pager sits under the table it pages. Previous and next are the controls
+// that matter; the middle says which page of how many, and every link carries
+// the current filters and the language.
+export function pager({ lang, path, filters, page, pages }) {
+  if (!pages || pages < 2) return '';
+  const label = (n) => new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en-US').format(n);
+  const prev = page > 1
+    ? `<a class="btn btn-sm btn-outline" href="${esc(pagerHref(path, filters, lang, page - 1))}">السابق</a>`
+    : `<span class="btn btn-sm btn-outline is-off" aria-disabled="true">السابق</span>`;
+  const next = page < pages
+    ? `<a class="btn btn-sm btn-outline" href="${esc(pagerHref(path, filters, lang, page + 1))}">التالي</a>`
+    : `<span class="btn btn-sm btn-outline is-off" aria-disabled="true">التالي</span>`;
+  const nums = [];
+  for (let n = 1; n <= pages; n++) {
+    if (pages > 7 && n > 2 && n < pages - 1 && Math.abs(n - page) > 1) {
+      if (nums[nums.length - 1] !== '…') nums.push('…');
+      continue;
+    }
+    nums.push(n === page
+      ? `<span class="pager-num is-on" aria-current="page">${label(n)}</span>`
+      : `<a class="pager-num" href="${esc(pagerHref(path, filters, lang, n))}">${label(n)}</a>`);
+  }
+  return `<nav class="pager" aria-label="تصفح الصفحات">
+    ${prev}
+    <span class="pager-mid">${nums.join('')}<span class="pager-count">صفحة ${label(page)} من ${label(pages)}</span></span>
+    ${next}
+  </nav>`;
+}
