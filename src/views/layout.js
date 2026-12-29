@@ -1,4 +1,5 @@
 import { getSetting } from '../db.js';
+import { dirOf, otherLang, getLang } from '../i18n.js';
 
 export function esc(value) {
   return String(value ?? '')
@@ -6,9 +7,9 @@ export function esc(value) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-export function doc({ title, description = '', body, bodyClass = '' }) {
+export function doc({ title, description = '', body, bodyClass = '', lang = getLang() }) {
   return `<!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="${lang}" dir="${dirOf(lang)}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -54,8 +55,12 @@ export function globeIcon() {
 
 export const BRAND = 'حصن';
 
-export function publicNav({ active = '' } = {}) {
-  const links = [['/', 'الرئيسية'], ['/#assets', 'الأصول'], ['/#checks', 'الفحص'], ['/#reports', 'التقارير'], ['/#pricing', 'الأسعار']];
+export function langPill(lang, path) {
+  return `<a class="lang-pill" href="/lang/${otherLang(lang)}?next=${encodeURIComponent(path)}">${globeIcon()}<span>${lang === 'ar' ? 'EN' : 'عربي'}</span></a>`;
+}
+
+export function publicNav({ active = '', lang = getLang(), path = '/' } = {}) {
+  const links = [['/', 'الرئيسية'], ['/#assets', 'الأصول'], ['/#checks', 'الفحص'], ['/#reports', 'التقارير']];
   return `<header class="nav">
   <div class="nav-inner">
     <a class="brand" href="/">${BRAND}</a>
@@ -63,21 +68,21 @@ export function publicNav({ active = '' } = {}) {
       ${links.map(([href, label]) => `<a href="${href}"${active === label ? ' class="on"' : ''}>${label}</a>`).join('\n      ')}
     </nav>
     <div class="nav-actions">
-      <span class="lang-pill">${globeIcon()}<span>عربي | EN</span></span>
-      <a class="btn btn-cta" href="/login">ابدأ مجانًا</a>
+      ${langPill(lang, path)}
+      <a class="btn btn-cta" href="/login">دخول</a>
     </div>
   </div>
 </header>`;
 }
 
-export function publicFooter() {
+export function publicFooter({ lang = getLang(), path = '/' } = {}) {
   return `<footer class="footer">
   <div class="footer-inner">
     <div>
       <div class="brand" style="margin:0 0 8px;font-size:20px">${BRAND}</div>
       <p style="color:#5b6d63;font-size:13.5px;max-width:300px">منصة فحص أمني: جرد الأصول، فحوصات دورية، إدارة الثغرات والمعالجة، سجل مخاطر وتقارير شهرية — بالعربي على الكمبيوتر والموبايل.</p>
     </div>
-    <div><h4>المنصة</h4><ul><li><a href="/#assets">الأصول</a></li><li><a href="/#checks">الفحص</a></li><li><a href="/#pricing">الأسعار</a></li><li><a href="/login">تسجيل الدخول</a></li></ul></div>
+    <div><h4>المنصة</h4><ul><li><a href="/#assets">الأصول</a></li><li><a href="/#checks">الفحص</a></li><li><a href="/login">تسجيل الدخول</a></li></ul></div>
     <div><h4>التواصل</h4><ul><li>${esc(getSetting('support_email', 'support@hisn.app'))}</li><li>${esc(getSetting('support_phone', '0100 774 2211'))}</li><li>${esc(getSetting('scan_window', '١٢ ص — ٥ ص'))}</li></ul></div>
     <div><h4>الثقة</h4><ul><li>سياسة الأمان</li><li>اتفاقية الخدمة</li><li>الإبلاغ عن ثغرة</li></ul></div>
   </div>
@@ -99,7 +104,7 @@ const NAV = [
   ['/app/admin', 'الإدارة', 'shield'],
 ];
 
-export function adminShell({ user, title, active, content, flash = '', error = '' }) {
+export function adminShell({ user, title, active, content, flash = '', error = '', lang = getLang(), path = '/app' }) {
   const shell = `<div class="shell">
   <aside class="sidebar">
     <div class="side-brand">${BRAND}</div>
@@ -119,7 +124,7 @@ export function adminShell({ user, title, active, content, flash = '', error = '
       <h1>${esc(title)}</h1>
       <span class="spacer"></span>
       <button class="icon-btn" type="button" title="التنبيهات">${icon('bell', 18)}<span class="dot">5</span></button>
-      <span class="lang-pill">${globeIcon()}<span>عربي | EN</span></span>
+      ${langPill(lang, path)}
       <span class="user-chip"><span class="avatar">${icon('user', 15)}</span>${esc(user.job_title)}</span>
     </header>
     <div class="content">
@@ -129,5 +134,5 @@ export function adminShell({ user, title, active, content, flash = '', error = '
     </div>
   </div>
 </div>`;
-  return doc({ title: `${title} · ${BRAND}`, description: title, body: shell });
+  return doc({ title: `${title} · ${BRAND}`, description: title, body: shell, lang });
 }

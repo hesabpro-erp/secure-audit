@@ -8,17 +8,11 @@ const CARDS = [
   { title: 'تقرير الشهر', sub: 'جاهز', photo: 'cat-report.jpg', meta: 'تغطية فحص ٩٤٪' },
 ];
 
-export function landingPage({ kpis, series, reports, team, kinds }) {
+export function landingPage({ kpis, series, reports, team, kinds, lang = 'ar', path = '/' }) {
   const max = Math.max(...series.map((d) => d.checks), 1);
   const bars = series.map((d, i) => `<span class="${i % 2 ? 'alt' : ''}" style="height:${Math.max(10, Math.round((d.checks / max) * 100))}%" title="${d.checks}"></span>`).join('');
 
-  const plans = [
-    { name: 'أساسي', price: 1400, items: ['حتى ٥٠ أصلًا', 'فحص شهري', 'تقرير PDF', 'دعم بريدي'] },
-    { name: 'احترافي', price: 3600, items: ['حتى ٣٠٠ أصل', 'فحص أسبوعي', 'إدارة ثغرات ومعالجة', 'تكامل Slack وJira'], hi: true },
-    { name: 'مؤسسي', price: 7800, items: ['أصول غير محدودة', 'فحص يومي + SOC', 'سجل مخاطر وامتثال', 'مدير أمن مخصص'] },
-  ];
-
-  const body = `${publicNav({ active: 'الرئيسية' })}
+  const body = `${publicNav({ active: 'الرئيسية', lang, path })}
 <section class="hero">
   <div class="hero-inner">
     <div>
@@ -105,23 +99,11 @@ export function landingPage({ kpis, series, reports, team, kinds }) {
   </div>
 </section>
 
-<section class="section" id="pricing" style="padding-top:0">
-  <div class="section-head"><h2>الأسعار</h2><p>سعر شهري حسب عدد الأصول، بدون رسوم إعداد.</p></div>
-  <div class="plans">
-    ${plans.map((p) => `<div class="plan${p.hi ? ' highlight' : ''}">
-      <h3>${p.name}</h3>
-      <div class="price">${num(p.price)} <small>ج / شهر</small></div>
-      <ul>${p.items.map((i) => `<li>${i}</li>`).join('')}</ul>
-      <a class="btn ${p.hi ? 'btn-cta' : 'btn-outline'} btn-block" href="/login">ابدأ الآن</a>
-    </div>`).join('\n    ')}
-  </div>
-</section>
-
 <div class="cta-band"><div class="section">
   <div><h2>جاهز تعرف وضع أمانك الآن؟</h2><p>${num(kpis.assets)} أصلًا و${num(kpis.critical)} ثغرة حرجة مفتوحة على ${BRAND}.</p></div>
   <a class="btn btn-cta" href="/login">ادخل على اللوحة</a>
 </div></div>
-${publicFooter()}`;
+${publicFooter({ lang, path })}`;
 
-  return doc({ title: `${BRAND} · اعرف أصولك وأقفل ثغراتك`, description: 'منصة فحص أمني عربية', body });
+  return doc({ title: `${BRAND} · اعرف أصولك وأقفل ثغراتك`, description: 'منصة فحص أمني عربية', body, lang });
 }

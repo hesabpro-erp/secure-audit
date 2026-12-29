@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { one, all, run, isSeeded, setSetting } from './src/db.js';
 import { seedDatabase } from './src/seed.js';
 import { verifyPassword, signSession, readSession } from './src/auth.js';
+import { resolveLang, setLang, getLang, localize, LANG_COOKIE, LANGS } from './src/i18n.js';
 import * as q from './src/queries.js';
 import { landingPage } from './src/views/landing.js';
 import { loginPage } from './src/views/login.js';
@@ -45,7 +46,8 @@ function readBody(req) {
 
 const NOW = () => new Date().toISOString().slice(0, 19).replace('T', ' ');
 const redirect = (res, location, headers = {}) => { res.writeHead(302, { Location: location, ...headers }); res.end(); };
-const sendHtml = (res, html, status = 200) => { res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(html); };
+const sendHtmlRaw = (res, html, status = 200) => { res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(html); };
+const sendHtml = (res, html, status = 200) => sendHtmlRaw(res, localize(html, getLang()), status);
 
 function serveStatic(req, res, pathname) {
   const file = path.join(PUBLIC_DIR, pathname.replace(/^\/+/, ''));
@@ -84,13 +86,24 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  const cookies = parseCookies(req.headers.cookie || '');
+  const lang = setLang(resolveLang(cookies[LANG_COOKIE], url.searchParams.get('lang')));
+
+  if (pathname.startsWith('/lang/') && req.method === 'GET') {
+    const want = pathname.split('/')[2];
+    if (!LANGS.includes(want)) return redirect(res, '/');
+    let next = url.searchParams.get('next') || '/';
+    if (/^https?:/.test(next)) { const u = new URL(next); next = u.pathname + u.search; }
+    return redirect(res, next, { 'Set-Cookie': `${LANG_COOKIE}=${want}; Path=/; SameSite=Lax; Max-Age=${60 * 60 * 24 * 365}` });
+  }
+
   if (serveStatic(req, res, pathname)) return;
 
   const user = currentUser(req);
 
   try {
     if (pathname === '/' && req.method === 'GET') {
-      sendHtml(res, landingPage({ kpis: q.kpis(), series: q.dailySeries(14), reports: q.reports(), team: q.analysts(), kinds: q.assetKinds() }));
+      sendHtml(res, landingPage({ kpis: q.kpis(), series: q.dailySeries(14), reports: q.reports(), team: q.analysts(), kinds: q.assetKinds(), lang, path: pathname }));
       return;
     }
 

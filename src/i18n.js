@@ -1,0 +1,221 @@
+// One language layer for the whole app. Arabic is the source: templates stay as
+// they are and every response passes through localize(), which swaps known
+// Arabic text for English and flips the document to LTR.
+
+export const LANGS = ['ar', 'en'];
+export const DEFAULT_LANG = 'ar';
+export const LANG_COOKIE = 'sa_lang';
+
+export const dirOf = (lang) => (lang === 'ar' ? 'rtl' : 'ltr');
+export const otherLang = (lang) => (lang === 'ar' ? 'en' : 'ar');
+
+// Rendering is synchronous, so one request-scoped language is enough.
+let currentLang = DEFAULT_LANG;
+export function setLang(lang) { currentLang = LANGS.includes(lang) ? lang : DEFAULT_LANG; return currentLang; }
+export function getLang() { return currentLang; }
+
+export function resolveLang(cookieValue, queryValue) {
+  if (LANGS.includes(queryValue)) return queryValue;
+  if (LANGS.includes(cookieValue)) return cookieValue;
+  return DEFAULT_LANG;
+}
+
+export const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+export const MONTHS_EN_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const WEEKDAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+// Arabic source string -> English. Exact matches on a whole text node or attribute.
+export const EN = {
+  // brand and chrome
+  'حصن': 'Hisn',
+  'الرئيسية': 'Home',
+  'الأصول': 'Assets',
+  'الفحص': 'Checks',
+  'التقارير': 'Reports',
+  'دخول': 'Sign in',
+  'تسجيل الدخول': 'Sign in',
+  'تسجيل الخروج': 'Sign out',
+  'المنصة': 'Platform',
+  'التواصل': 'Contact',
+  'الثقة': 'Trust',
+  'سياسة الأمان': 'Security policy',
+  'اتفاقية الخدمة': 'Terms of service',
+  'الإبلاغ عن ثغرة': 'Report a vulnerability',
+  'بيانات تجريبية للعرض.': 'Demo data for display.',
+  'منصة فحص أمني عربية': 'An Arabic security scanning platform',
+  'التنبيهات': 'Notifications',
+
+  // admin shell
+  'لوحة التحكم': 'Dashboard',
+  'النطاق': 'Scope',
+  'الفحوصات': 'Checks',
+  'الثغرات': 'Findings',
+  'المعالجة': 'Remediation',
+  'سجل المخاطر': 'Risk register',
+  'التكاملات': 'Integrations',
+  'الفريق': 'Team',
+  'الإدارة': 'Admin',
+
+  // landing
+  'اعرف أصولك وأقفل ثغراتك': 'Know your assets, close your gaps',
+  'نظام سهل وسريع على الكمبيوتر والموبايل، بالعربي والإنجليزي. جرد لكل أصل، فحوصات دورية، ثغرات مرتبة بالخطورة، ومعالجة بتواريخ محددة.':
+    'Fast and simple on desktop and phone, in Arabic and English. Every asset inventoried, checks on a schedule, findings ranked by severity, fixes with due dates.',
+  'جرّب دلوقتي': 'Try it now',
+  'شاهد العرض': 'See the tour',
+  'أصل': 'assets',
+  'ثغرات حرجة': 'critical findings',
+  'تم إصلاحه': 'fixed',
+  'حالة الأمان': 'Security status',
+  'خادم الويب': 'Web server',
+  'قاعدة البيانات': 'Database',
+  'الجدار الناري': 'Firewall',
+  'تقرير الشهر': 'Monthly report',
+  'تحديث مطلوب': 'Update needed',
+  'سليمة': 'Healthy',
+  'سليم': 'Healthy',
+  'جاهز': 'Ready',
+  'أصولك في مكان واحد': 'Your assets in one place',
+  'توزيع الأصول': 'Asset mix',
+  'تقارير جاهزة للإدارة': 'Reports ready for management',
+  'تقرير شهري بتغطية الفحص والثغرات المفتوحة والمغلقة.': 'A monthly report with scan coverage and open and closed findings.',
+  'حسب النوع، وكم أصلًا في كل نوع يحتاج انتباهًا.': 'By kind, and how many assets of each kind need attention.',
+  'فريق الأمن': 'Security team',
+  'ستة متخصصين: اختبار ثغرات، بنية، معالجة، مراقبة، وامتثال.': 'Six specialists: testing, infrastructure, remediation, monitoring and compliance.',
+  'جرد الأصول': 'Asset inventory',
+  'كل خادم وقاعدة وتطبيق وشبكة بمالك وبيئة ودرجة خطورة.': 'Every server, database, app and network, with an owner, environment and criticality.',
+  'فحص دوري': 'Scheduled checks',
+  'إدارة الثغرات': 'Finding management',
+  'معالجة بتواريخ': 'Fixes with due dates',
+  'إجراء لكل ثغرة، مسؤول، تاريخ استحقاق، ونسبة تقدم.': 'An action per finding, an owner, a due date and progress.',
+  '٤١ أصلًا يحتاج تحديثًا': '41 assets need updating',
+  '٤٨ قاعدة تحت الفحص': '48 databases under scan',
+  '٤٠ جهازًا مُدارًا': '40 managed devices',
+  'تغطية فحص ٩٤٪': '94% scan coverage',
+  'جاهز تعرف وضع أمانك الآن؟': 'Want to see where your security stands?',
+  'ادخل على اللوحة': 'Open the console',
+  'منصة فحص أمني: جرد الأصول، فحوصات دورية، إدارة الثغرات والمعالجة، سجل مخاطر وتقارير شهرية — بالعربي على الكمبيوتر والموبايل.':
+    'A security scanning platform: asset inventory, scheduled checks, findings and remediation, a risk register and monthly reports, in Arabic on desktop and phone.',
+  '١٢ ص — ٥ ص': '12 am - 5 am',
+
+  // login
+  'أصولك وثغراتك في لوحة واحدة': 'Your assets and findings in one console',
+  'جرد أصول، فحوصات دورية، ثغرات مرتبة بالخطورة، معالجة بتواريخ استحقاق، وتقارير شهرية جاهزة للإدارة.':
+    'Asset inventory, scheduled checks, findings ranked by severity, fixes with due dates and monthly reports ready for management.',
+  'ادخل بحساب فريق الأمن أو حساب مالك الأصول.': 'Sign in with a security team account or an asset owner account.',
+  'البريد الإلكتروني': 'Email',
+  'كلمة المرور': 'Password',
+  'حسابات تجريبية للدخول السريع': 'Demo accounts, one click to sign in',
+  'مدير أمن المعلومات': 'Information security manager',
+  'محللة ثغرات': 'Vulnerability analyst',
+  'مالك الأصول': 'Asset owner',
+  'البريد الإلكتروني أو كلمة المرور غير صحيحة': 'That email or password is not right',
+  'الصفحة غير موجودة': 'Page not found',
+  'حدث خطأ غير متوقع': 'Something went wrong',
+
+  // common
+  'حفظ': 'Save',
+  'إلغاء': 'Cancel',
+  'حذف': 'Delete',
+  'إضافة': 'Add',
+  'عرض': 'View',
+  'الكل': 'All',
+  'بحث': 'Search',
+  'تصفية': 'Filter',
+  'إعادة ضبط': 'Reset',
+  'لا توجد بيانات': 'No data',
+  'الإجراءات': 'Actions',
+  'الحالة': 'Status',
+  'الخطورة': 'Severity',
+  'الأصل': 'Asset',
+  'المسؤول': 'Owner',
+  'التاريخ': 'Date',
+  'المرجع': 'Reference',
+  'الاسم': 'Name',
+  'الدور': 'Role',
+  'مفتوح': 'Open',
+  'مغلق': 'Closed',
+  'حرج': 'Critical',
+  'مرتفع': 'High',
+  'متوسط': 'Medium',
+  'منخفض': 'Low',
+  'قيد المعالجة': 'In progress',
+  'تم الإصلاح': 'Fixed',
+  'مقبول': 'Accepted',
+  'بانتظار الموافقة': 'Awaiting approval',
+  'إنتاج': 'Production',
+  'اختبار': 'Staging',
+  'تطوير': 'Development',
+  'معرّض': 'Exposed',
+  'قيد الفحص': 'Under review',
+};
+
+// Whole-node patterns for strings built with numbers or data.
+const PATTERNS = [
+  [/^(\d[\d,]*)\s*أصلًا مصنفًا حسب النوع والبيئة والخطورة، مع مالك مسؤول لكل أصل\.$/,
+    (m, n) => `${n} assets, sorted by kind, environment and criticality, each with an owner.`],
+  [/^(\d[\d,]*)\s*فحصًا مسجلًا على المنافذ والتحديثات والتكوين والشهادات\.$/,
+    (m, n) => `${n} recorded checks across ports, updates, configuration and certificates.`],
+  [/^(\d[\d,]*)\s*ثغرة مرتبة بالخطورة ورقم CVE وتاريخ اكتشاف\.$/,
+    (m, n) => `${n} findings ranked by severity, with CVE and discovery date.`],
+  [/^(\d[\d,]*)\s*أصلًا · (\d[\d,]*) يحتاج متابعة$/,
+    (m, a, b) => `${a} assets · ${b} need follow-up`],
+  [/^(\d[\d,]*)\s*ثغرة · تغطية ([\d,]+%)$/,
+    (m, n, p) => `${n} findings · ${p} coverage`],
+  [/^(\d[\d,]*)\s*ثغرة · تغطية ([\d,]+٪)$/,
+    (m, n, p) => `${n} findings · ${p.replace('٪', '%')} coverage`],
+  [/^(\d[\d,]*)\s*ثغرة$/, (m, n) => `${n} findings`],
+  [/^(\d[\d,]*)\s*مُصلحة$/, (m, n) => `${n} fixed`],
+  [/^(\d[\d,]*)\s*أصلًا و(\d[\d,]*) ثغرة حرجة مفتوحة على حصن\.$/,
+    (m, a, b) => `${a} assets and ${b} critical findings open on Hisn.`],
+  [/^(\d[\d,]*)\s*أصلًا$/, (m, n) => `${n} assets`],
+  [/^(\d+)\s+(يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر)$/,
+    (m, d, mon) => `${d} ${MONTHS_EN_SHORT[MONTHS_AR.indexOf(mon)]}`],
+  [/^(.*) · حصن$/, (m, head) => `${translateText(head)} · Hisn`],
+];
+
+const ARABIC_INDIC = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9', '٪': '%' };
+
+export function latinDigits(text) {
+  return String(text).replace(/[٠-٩٪]/g, (c) => ARABIC_INDIC[c] || c);
+}
+
+function translateText(raw) {
+  const text = String(raw);
+  const trimmed = text.trim();
+  if (!trimmed) return text;
+  const hit = EN[trimmed];
+  if (hit) return text.replace(trimmed, hit);
+  for (const [re, fn] of PATTERNS) {
+    const m = trimmed.match(re);
+    if (m) return text.replace(trimmed, fn(...m));
+  }
+  if (/[\u0600-\u06FF]/.test(trimmed)) return text;
+  return text;
+}
+
+function escAttr(value) {
+  return String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// Translate a rendered page: html lang/dir, text nodes, and the attributes people read.
+export function localize(html, lang) {
+  if (lang === 'ar') return html;
+  let out = html.replace(/<html([^>]*)>/, (m, attrs) => `<html${attrs
+    .replace(/lang="[^"]*"/, 'lang="en"')
+    .replace(/dir="[^"]*"/, 'dir="ltr"')}>`);
+
+  // Leave script and style contents alone.
+  const blocks = [];
+  out = out.replace(/<(script|style)([\s\S]*?)<\/\1>/g, (m) => {
+    blocks.push(m);
+    return `\u0000BLOCK${blocks.length - 1}\u0000`;
+  });
+
+  out = out.replace(/>([^<>]+)</g, (m, text) => `>${translateText(text)}<`);
+  out = out.replace(/(placeholder|title|aria-label|alt)="([^"]*)"/g, (m, attr, value) => `${attr}="${escAttr(translateText(value))}"`);
+  out = latinDigits(out);
+
+  out = out.replace(/\u0000BLOCK(\d+)\u0000/g, (m, i) => blocks[Number(i)]);
+  return out;
+}

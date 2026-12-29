@@ -1,7 +1,7 @@
 import { esc, doc, BRAND } from './layout.js';
 import { num, pct } from '../format.js';
 
-export function loginPage({ kpis, error = '', next = '' }) {
+export function loginPage({ kpis, error = '', next = '', lang = 'ar' }) {
   const body = `<div class="auth-wrap">
   <aside class="auth-side">
     <div class="brand" style="color:#fff;font-size:22px">${BRAND}</div>
@@ -26,12 +26,12 @@ export function loginPage({ kpis, error = '', next = '' }) {
       </form>
       <div class="demo-accounts">
         <h4>حسابات تجريبية للدخول السريع</h4>
-        <form method="post" action="/login"><input type="hidden" name="email" value="admin@hisn.app" /><input type="hidden" name="password" value="admin1234" /><button class="demo-btn" type="submit"><b>مدير أمن المعلومات</b><small>admin@hisn.app</small></button></form>
-        <form method="post" action="/login"><input type="hidden" name="email" value="agent@hisn.app" /><input type="hidden" name="password" value="agent1234" /><button class="demo-btn" type="submit"><b>محللة ثغرات</b><small>agent@hisn.app</small></button></form>
-        <form method="post" action="/login"><input type="hidden" name="email" value="client@hisn.app" /><input type="hidden" name="password" value="client1234" /><button class="demo-btn" type="submit"><b>مالك الأصول</b><small>client@hisn.app</small></button></form>
+        <form method="post" action="/login"><input type="hidden" name="email" value="admin@hisn.app" /><input type="hidden" name="password" value="admin1234" /><button class="demo-btn" type="submit"><b>مدير أمن المعلومات</b><small class="demo-creds">admin@hisn.app · admin1234</small><small class="demo-what">لوحة الأصول والثغرات والمعالجة والتقارير</small></button></form>
+        <form method="post" action="/login"><input type="hidden" name="email" value="agent@hisn.app" /><input type="hidden" name="password" value="agent1234" /><button class="demo-btn" type="submit"><b>محللة ثغرات</b><small class="demo-creds">agent@hisn.app · agent1234</small><small class="demo-what">تطبيق المحلل: الثغرات المسندة إليها وتحديث حالتها</small></button></form>
+        <form method="post" action="/login"><input type="hidden" name="email" value="client@hisn.app" /><input type="hidden" name="password" value="client1234" /><button class="demo-btn" type="submit"><b>مالك الأصول</b><small class="demo-creds">client@hisn.app · client1234</small><small class="demo-what">تطبيق المالك: وضع أصوله وطلب فحص</small></button></form>
       </div>
     </div>
   </main>
 </div>`;
-  return doc({ title: `تسجيل الدخول · ${BRAND}`, description: 'تسجيل الدخول', body });
+  return doc({ title: `تسجيل الدخول · ${BRAND}`, description: 'تسجيل الدخول', body, lang });
 }
