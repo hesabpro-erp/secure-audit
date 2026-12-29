@@ -7,7 +7,7 @@ export function esc(value) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-export function doc({ title, description = '', body, bodyClass = '', lang = getLang() }) {
+export function doc({ title, description = '', body, bodyClass = '', lang = getLang(), head = '' }) {
   return `<!doctype html>
 <html lang="${lang}" dir="${dirOf(lang)}">
 <head>
@@ -18,6 +18,7 @@ export function doc({ title, description = '', body, bodyClass = '', lang = getL
 <link rel="preload" href="/fonts/Tajawal-700.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/styles.css" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+${head}
 </head>
 <body class="${esc(bodyClass)}">
 ${body}
@@ -43,6 +44,8 @@ const ICONS = {
   doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h4"/>',
   check: '<path d="M4 12l5 5L20 6"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
 };
 
 export function icon(name, size = 22) {
@@ -126,8 +129,8 @@ const NAV = [
 
 export function adminShell({ user, title, active, content, flash = '', error = '', lang = getLang(), path = '/app' }) {
   const shell = `<div class="shell">
-  <aside class="sidebar">
-    <div class="side-brand">${lockup(24)}</div>
+  <aside class="sidebar" id="sidebar">
+    <div class="side-brand">${lockup(24)}<button class="icon-btn side-close" type="button" data-drawer-close aria-label="إغلاق القائمة">${icon('close', 16)}</button></div>
     <nav class="side-nav">
       ${NAV.map(([href, label, ico]) => `<a href="${href}"${href === active ? ' class="active"' : ''}><span class="ico">${icon(ico, 16)}</span><span class="lbl">${label}</span></a>`).join('\n      ')}
     </nav>
@@ -141,6 +144,7 @@ export function adminShell({ user, title, active, content, flash = '', error = '
   </aside>
   <div class="main">
     <header class="topbar">
+      <button class="icon-btn drawer-btn" type="button" data-drawer-open aria-label="القائمة">${icon('menu', 18)}</button>
       <h1>${esc(title)}</h1>
       <span class="spacer"></span>
       <button class="icon-btn" type="button" title="التنبيهات">${icon('bell', 18)}<span class="dot">5</span></button>
@@ -153,6 +157,30 @@ export function adminShell({ user, title, active, content, flash = '', error = '
       ${content}
     </div>
   </div>
+  <div class="drawer-backdrop" data-drawer-close hidden></div>
 </div>`;
-  return doc({ title: `${title} · ${BRAND}`, description: title, body: shell, lang });
+  return doc({ title: `${title} · ${BRAND}`, description: title, body: shell, lang, head: DRAWER_JS });
 }
+
+// The sidebar is a drawer between the tablet and phone breakpoints; the button,
+// the backdrop and Escape all close it, and none of this is needed at 390 or 1280.
+const DRAWER_JS = `<script>
+(function () {
+  function ready() {
+    var body = document.body;
+    var backdrop = document.querySelector('.drawer-backdrop');
+    function set(open) {
+      body.classList.toggle('drawer-open', open);
+      if (backdrop) backdrop.hidden = !open;
+    }
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-drawer-open]')) set(true);
+      else if (e.target.closest('[data-drawer-close]') || e.target === backdrop) set(false);
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+    if (location.hash === '#drawer') set(true);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
+  else ready();
+})();
+</script>`;
