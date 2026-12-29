@@ -151,6 +151,14 @@ export const EN = {
   'معرّض': 'Exposed',
   'قيد الفحص': 'Under review',
   'إجمالي الأصول': 'Total assets',
+  'أنت': 'You',
+  'إضافة حساب': 'Add account',
+  'المسمى الوظيفي': 'Job title',
+  'ثغرة جديدة': 'New finding',
+  'حالة الثغرة': 'Finding status',
+  'طلباتي': 'My requests',
+  'جديد': 'New',
+
 };
 
 // Whole-node patterns for strings built with numbers or data.

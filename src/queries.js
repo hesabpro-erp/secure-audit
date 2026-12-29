@@ -241,3 +241,16 @@ export function createUser({ name, email, role, job_title, password_hash, phone 
 export function deleteUser(id) {
   run('DELETE FROM users WHERE id = ?', Number(id));
 }
+
+export function createScanRequest({ user_id, note }) {
+  run('INSERT INTO scan_requests (user_id, note, created_at, status) VALUES (?,?,?,?)',
+    Number(user_id), String(note || '').slice(0, 300), new Date().toISOString().slice(0, 19).replace('T', ' '), 'جديد');
+}
+
+export function scanRequestsFor(userId) {
+  return all('SELECT * FROM scan_requests WHERE user_id = ? ORDER BY id DESC LIMIT 5', Number(userId));
+}
+
+export function setFindingStatus(id, status) {
+  run('UPDATE findings SET status = ? WHERE id = ?', String(status), Number(id));
+}

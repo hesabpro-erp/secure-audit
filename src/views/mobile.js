@@ -18,9 +18,18 @@ export function analystApp({ user, mine, stats, assets, flash }) {
       <div class="m-kpi"><b>${num(stats.fixed)}</b><span>مُصلحة</span></div>
     </div>
     <div class="m-list-title">ثغرات تحتاج إجراءك (${num(mine.length)})</div>
-    ${mine.map((f) => `<div class="m-row">
+    ${mine.map((f) => `<div class="m-row m-row-action">
       <div class="grow"><b>${esc(f.title)}</b><span>${esc(f.asset)} · ${esc(f.ref)} · ${esc(f.cve)}</span></div>
       <span class="chip ${SEV[f.severity] || 'grey'}">${esc(f.severity)}</span>
+      <form class="m-inline" method="post" action="/m/agent/finding/${f.id}">
+        <select name="status" aria-label="حالة الثغرة">
+          <option${f.status === 'مفتوح' ? ' selected' : ''}>مفتوح</option>
+          <option${f.status === 'قيد المعالجة' ? ' selected' : ''}>قيد المعالجة</option>
+          <option${f.status === 'تم الإصلاح' ? ' selected' : ''}>تم الإصلاح</option>
+          <option${f.status === 'مقبول' ? ' selected' : ''}>مقبول</option>
+        </select>
+        <button class="m-btn-sm" type="submit">حفظ</button>
+      </form>
     </div>`).join('')}
     <div class="m-list-title">أصول حرجة</div>
     ${assets.map((a) => `<div class="m-row">
@@ -28,15 +37,6 @@ export function analystApp({ user, mine, stats, assets, flash }) {
       <div class="grow"><b>${esc(a.name)}</b><span>${esc(a.kind)} · ${esc(a.ip)}</span></div>
       <span class="chip ${AST[a.status] || 'grey'}">${esc(a.status)}</span>
     </div>`).join('')}
-    <form class="m-form" method="post" action="/m/agent/action">
-      <label>تحديث حالة أول ثغرة
-        <select name="status"><option>قيد المعالجة</option><option>تم الإصلاح</option><option>مقبول</option></select>
-      </label>
-      <label>ملاحظة
-        <input name="note" placeholder="ما تم عمله" />
-      </label>
-      <button class="m-btn" type="submit">حفظ التحديث</button>
-    </form>
   </div>
   <nav class="m-tabs">
     <a href="/m/agent" class="on">${icon('bug', 15)}<br>ثغراتي</a>
@@ -47,7 +47,7 @@ export function analystApp({ user, mine, stats, assets, flash }) {
   return doc({ title: `تطبيق المحلل · ${BRAND}`, description: 'تطبيق فريق الأمن', body });
 }
 
-export function ownerApp({ user, mine, stats, reports, flash }) {
+export function ownerApp({ user, mine, stats, reports, requests = [], flash }) {
   const body = `<div class="mobile-stage"><div class="device"><div class="device-screen">
   <div class="m-head">
     <div class="t">أصولي</div>
@@ -68,6 +68,8 @@ export function ownerApp({ user, mine, stats, reports, flash }) {
     </div>`).join('')}
     <div class="m-list-title">تقارير الشهر</div>
     ${reports.map((r) => `<div class="m-row plain"><div class="grow"><b>${esc(r.title)}</b><span>${num(r.findings)} ثغرة · تغطية ${pct(r.coverage)} · ${arShortDate(r.generated_at)}</span></div></div>`).join('')}
+    ${(requests || []).length ? `<div class="m-list-title">طلباتي</div>
+    ${(requests || []).map((r) => `<div class="m-row plain"><div class="grow"><b>${esc(r.note)}</b><span>${esc(arShortDate(r.created_at))} · ${esc(r.status)}</span></div></div>`).join('')}` : ''}
     <form class="m-form" method="post" action="/m/client/request">
       <label>طلب فحص إضافي
         <input name="note" placeholder="اكتب الأصل والسبب" required />

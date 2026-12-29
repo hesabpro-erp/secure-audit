@@ -301,11 +301,17 @@ const server = http.createServer(async (req, res) => {
     if (pathname.startsWith('/m/agent')) {
       if (!user) return redirect(res, '/login?next=/m/agent');
       if (user.role !== 'agent') return redirect(res, homeFor(user));
-      if (pathname === '/m/agent/action' && req.method === 'POST') {
+      if (/^\/m\/agent\/finding\/\d+$/.test(pathname) && req.method === 'POST') {
+        const id = Number(pathname.split('/')[4]);
         const b = await readBody(req);
+        // Only a finding on this analyst's own list can be updated.
         const mine = q.analystPayload(user.analyst_id || 1).mine;
-        if (mine[0]) run('UPDATE findings SET status = ? WHERE id = ?', String(b.get('status') || 'قيد المعالجة'), mine[0].id);
-        redirect(res, '/m/agent?msg=' + encodeURIComponent('تم تحديث حالة الثغرة الأولى'));
+        if (!mine.some((f) => f.id === id)) {
+          redirect(res, '/m/agent?msg=' + encodeURIComponent('الثغرة دي مش على قائمتك'));
+          return;
+        }
+        q.setFindingStatus(id, String(b.get('status') || 'قيد المعالجة'));
+        redirect(res, '/m/agent?msg=' + encodeURIComponent('تم تحديث حالة الثغرة'));
         return;
       }
       sendHtml(res, analystApp({ user, ...q.analystPayload(user.analyst_id || 1), flash: msg }));
@@ -316,10 +322,17 @@ const server = http.createServer(async (req, res) => {
       if (!user) return redirect(res, '/login?next=/m/client');
       if (user.role !== 'client') return redirect(res, homeFor(user));
       if (pathname === '/m/client/request' && req.method === 'POST') {
+        const b = await readBody(req);
+        const note = String(b.get('note') || '').trim();
+        if (!note) {
+          redirect(res, '/m/client?msg=' + encodeURIComponent('اكتب الأصل والسبب الأول'));
+          return;
+        }
+        q.createScanRequest({ user_id: user.id, note });
         redirect(res, '/m/client?msg=' + encodeURIComponent('تم إرسال طلب الفحص لفريق الأمن'));
         return;
       }
-      sendHtml(res, ownerApp({ user, ...q.clientPayload(user.analyst_id || 3), flash: msg }));
+      sendHtml(res, ownerApp({ user, ...q.clientPayload(user.analyst_id || 3), requests: q.scanRequestsFor(user.id), flash: msg }));
       return;
     }
 

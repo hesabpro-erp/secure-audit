@@ -441,3 +441,9 @@ td.cell-muted, td .ref { white-space: nowrap; }
   .side-foot form { margin: 0 !important; }
   .side-foot form .btn { width: auto !important; height: 30px; padding: 0 12px; font-size: 11.5px; }
 }
+
+/* Phone app row actions: status picker and save, sized for a thumb. */
+.m-row-action { flex-wrap: wrap; }
+.m-inline { display: flex; gap: 6px; align-items: center; width: 100%; margin-top: 8px; }
+.m-inline select { flex: 1; min-width: 0; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font: inherit; font-size: 12.5px; padding: 0 8px; }
+.m-btn-sm { height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--navy-700); background: var(--navy-700); color: #fff; font: inherit; font-size: 12px; font-weight: 700; }
