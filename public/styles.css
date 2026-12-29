@@ -412,3 +412,13 @@ td.cell-muted, td .ref { white-space: nowrap; }
 /* Panel total line and the note that follows it. */
 .stat-line.total { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 10px; font-weight: 800; }
 .panel-note { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.6; }
+
+/* Confirm step, refusal notice and row delete. */
+.confirm-card { max-width: 560px; }
+.confirm-head { font-size: 18px; margin-bottom: 8px; }
+.confirm-body { font-size: 14px; line-height: 1.7; color: var(--ink-700); }
+.confirm-note { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+.confirm-actions { display: flex; gap: 10px; align-items: center; margin-top: 18px; }
+.btn-danger { background: #b42318; border-color: #b42318; color: #fff; }
+.row-del { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 8px; color: var(--muted); border: 1px solid var(--line); }
+.row-del:hover { color: #b42318; border-color: #f0c2bd; background: #fef2f2; }

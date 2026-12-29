@@ -4,13 +4,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { one, all, run, isSeeded, setSetting } from './src/db.js';
 import { seedDatabase } from './src/seed.js';
-import { verifyPassword, signSession, readSession } from './src/auth.js';
+import { verifyPassword, signSession, readSession, hashPassword } from './src/auth.js';
 import { resolveLang, setLang, getLang, localize, LANG_COOKIE, LANGS } from './src/i18n.js';
 import * as q from './src/queries.js';
 import { landingPage } from './src/views/landing.js';
 import { loginPage } from './src/views/login.js';
 import * as admin from './src/views/admin.js';
 import { analystApp, ownerApp } from './src/views/mobile.js';
+import { confirmPage, noticePage, findingFormPage } from './src/views/forms.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -165,6 +166,106 @@ const server = http.createServer(async (req, res) => {
           opts: { kinds: ['منافذ', 'تحديثات', 'تكوين', 'شهادات', 'صلاحيات', 'نسخ'] }, filters,
         }));
         return;
+      }
+      if (pathname === '/app/findings/new' && req.method === 'GET') {
+        sendHtml(res, findingFormPage({ user, assets: q.assetOptions() }));
+        return;
+      }
+      if (pathname === '/app/findings' && req.method === 'POST') {
+        const b = await readBody(req);
+        const title = String(b.get('title') || '').trim();
+        const values = { title, asset_id: b.get('asset_id'), severity: b.get('severity'), status: b.get('status'), cve: String(b.get('cve') || '').trim(), cvss: b.get('cvss') };
+        if (!title) { sendHtml(res, findingFormPage({ user, assets: q.assetOptions(), values, error: 'عنوان الثغرة مطلوب' }), 400); return; }
+        const ref = q.createFinding(values);
+        redirect(res, '/app/findings?msg=' + encodeURIComponent(`تمت إضافة الثغرة ${ref}`));
+        return;
+      }
+      if (/^\/app\/findings\/\d+\/delete$/.test(pathname)) {
+        const id = Number(pathname.split('/')[3]);
+        const f = q.findingById(id);
+        if (!f) {
+          sendHtml(res, noticePage({ user, heading: 'الثغرة غير موجودة', message: 'يمكن حد حذفها قبل كده، أو الرابط قديم.', backHref: '/app/findings', backLabel: 'رجوع للثغرات' }), 404);
+          return;
+        }
+        if (req.method === 'GET') {
+          sendHtml(res, confirmPage({
+            user, heading: 'حذف ثغرة', message: `${f.ref} · ${f.title}`, action: `/app/findings/${id}/delete`,
+            cancelHref: '/app/findings', submitLabel: 'نعم، احذف',
+          }));
+          return;
+        }
+        await readBody(req);
+        q.deleteFinding(id);
+        redirect(res, '/app/findings?msg=' + encodeURIComponent('تم حذف الثغرة'));
+        return;
+      }
+      if (/^\/app\/assets\/\d+\/delete$/.test(pathname)) {
+        const id = Number(pathname.split('/')[3]);
+        const a = q.assetById(id);
+        if (!a) {
+          sendHtml(res, noticePage({ user, heading: 'الأصل غير موجود', message: 'يمكن حد حذفه قبل كده، أو الرابط قديم.', backHref: '/app/assets', backLabel: 'رجوع للأصول' }), 404);
+          return;
+        }
+        const linked = q.findingsForAsset(id);
+        if (linked > 0) {
+          sendHtml(res, noticePage({
+            user, heading: 'مش ممكن نحذف الأصل', backHref: '/app/assets', backLabel: 'رجوع للأصول',
+            message: `الأصل ${a.name} عليه ${linked} ثغرة مسجلة. اقفلهم أو انقلهم لأصل تاني الأول.`,
+          }), 409);
+          return;
+        }
+        if (req.method === 'GET') {
+          sendHtml(res, confirmPage({
+            user, heading: 'حذف أصل', message: `${a.name} · ${a.code}`, action: `/app/assets/${id}/delete`,
+            cancelHref: '/app/assets', submitLabel: 'نعم، احذف',
+          }));
+          return;
+        }
+        await readBody(req);
+        q.deleteAsset(id);
+        redirect(res, '/app/assets?msg=' + encodeURIComponent('تم حذف الأصل'));
+        return;
+      }
+      if (pathname === '/app/admin/users' && req.method === 'POST') {
+        const b = await readBody(req);
+        const name = String(b.get('name') || '').trim();
+        const email = String(b.get('email') || '').trim().toLowerCase();
+        const password = String(b.get('password') || '');
+        const role = ['admin', 'agent', 'client'].includes(String(b.get('role'))) ? String(b.get('role')) : 'agent';
+        const job = String(b.get('job_title') || '').trim();
+        const back = '/app/admin';
+        if (!name || !email || password.length < 6) {
+          return redirect(res, `${back}?err=${encodeURIComponent('الاسم والبريد وكلمة مرور ٦ حروف على الأقل مطلوبة')}`);
+        }
+        if (q.userByEmail(email)) {
+          return redirect(res, `${back}?err=${encodeURIComponent('البريد مستخدم بالفعل')}`);
+        }
+        q.createUser({ name, email, role, job_title: job, password_hash: hashPassword(password) });
+        return redirect(res, `${back}?msg=${encodeURIComponent(`تمت إضافة الحساب ${email}`)}`);
+      }
+      if (/^\/app\/admin\/users\/\d+\/delete$/.test(pathname)) {
+        const id = Number(pathname.split('/')[4]);
+        const target = q.userById(id);
+        if (!target) {
+          sendHtml(res, noticePage({ user, heading: 'الحساب غير موجود', message: 'يمكن حد حذفه قبل كده، أو الرابط قديم.', backHref: '/app/admin', backLabel: 'رجوع للإدارة' }), 404);
+          return;
+        }
+        if (target.id === user.id) {
+          return redirect(res, '/app/admin?err=' + encodeURIComponent('مش ممكن تحذف الحساب اللي داخل بيه'));
+        }
+        if (target.role === 'admin' && q.adminCount() <= 1) {
+          return redirect(res, '/app/admin?err=' + encodeURIComponent('لازم يفضل مدير واحد على الأقل'));
+        }
+        if (req.method === 'GET') {
+          sendHtml(res, confirmPage({
+            user, heading: 'حذف حساب', message: `${target.name} · ${target.email}`, action: `/app/admin/users/${id}/delete`,
+            cancelHref: '/app/admin', submitLabel: 'نعم، احذف',
+          }));
+          return;
+        }
+        await readBody(req);
+        q.deleteUser(id);
+        return redirect(res, '/app/admin?msg=' + encodeURIComponent('تم حذف الحساب'));
       }
       if (pathname === '/app/findings') {
         const filters = { q: url.searchParams.get('q') || '', severity: url.searchParams.get('severity') || '', status: url.searchParams.get('status') || '' };

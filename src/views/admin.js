@@ -99,6 +99,7 @@ export function assetsPage({ user, rows, stats, kinds, opts, filters }) {
         <td>${sevChip(a.criticality)}</td>
         <td class="cell-muted">${esc(a.ip)}</td>
         <td>${astChip(a.status)}</td>
+        <td><a class="row-del" href="/app/findings/${f.id}/delete" title="حذف">${icon('close', 14)}</a></td>
       </tr>`).join('')}</tbody>
     </table></div>
   </section>`;
@@ -198,6 +199,7 @@ export function findingsPage({ user, rows, stats, sev, opts, filters }) {
       <select name="status"><option value="">كل الحالات</option>${opts.statuses.map((k) => `<option${filters.status === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
       <button class="btn" type="submit">تصفية</button>
       <a class="btn btn-outline" href="/app/findings">إعادة ضبط</a>
+      <a class="btn btn-cta" href="/app/findings/new">ثغرة جديدة</a>
     </form>
   </div></div>
   <section class="card">
@@ -209,7 +211,7 @@ export function findingsPage({ user, rows, stats, sev, opts, filters }) {
       </span>
     </div>
     <div class="table-wrap"><table class="data">
-      <thead><tr><th>المرجع</th><th>الثغرة</th><th>الأصل</th><th>الخطورة</th><th>CVSS</th><th>CVE</th><th>اكتُشفت</th><th>المسؤول</th><th>الحالة</th></tr></thead>
+      <thead><tr><th>المرجع</th><th>الثغرة</th><th>الأصل</th><th>الخطورة</th><th>CVSS</th><th>CVE</th><th>اكتُشفت</th><th>المسؤول</th><th>الحالة</th><th></th></tr></thead>
       <tbody>${rows.map((f) => `<tr>
         <td class="cell-muted">${esc(f.ref)}</td>
         <td class="cell-strong">${esc(f.title)}</td>
@@ -381,11 +383,22 @@ export function adminPage({ user, settings, accounts, flash, error }) {
     </section>
     <section class="card">
       <div class="card-head"><h3>مستخدمو النظام</h3><span class="muted">${num(accounts.length)} حساب</span></div>
+      <div class="card-body">
+        <form class="form-grid" method="post" action="/app/admin/users">
+          <label class="field"><span>الاسم</span><input name="name" required /></label>
+          <label class="field"><span>البريد</span><input name="email" type="email" required /></label>
+          <label class="field"><span>كلمة المرور</span><input name="password" type="text" minlength="6" required /></label>
+          <label class="field"><span>الدور</span><select name="role"><option value="agent">محلل</option><option value="client">مالك أصول</option><option value="admin">مدير</option></select></label>
+          <label class="field full"><span>المسمى الوظيفي</span><input name="job_title" /></label>
+          <button class="btn btn-cta" type="submit">إضافة حساب</button>
+        </form>
+      </div>
       <div class="table-wrap"><table class="data">
-        <thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th></tr></thead>
+        <thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th></th></tr></thead>
         <tbody>${accounts.map((a) => `<tr>
           <td class="cell-strong">${esc(a.name)}</td><td class="cell-muted">${esc(a.email)}</td>
           <td>${chip(a.role === 'admin' ? 'مدير' : a.role === 'agent' ? 'محلل' : 'مالك أصول', a.role === 'admin' ? 'navy' : 'grey')}</td>
+          <td>${a.id === user.id ? `<span class="cell-muted">أنت</span>` : `<a class="row-del" href="/app/admin/users/${a.id}/delete" title="حذف">${icon('close', 14)}</a>`}</td>
         </tr>`).join('')}</tbody>
       </table></div>
     </section>

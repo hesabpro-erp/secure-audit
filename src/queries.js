@@ -1,4 +1,4 @@
-import { all, one } from './db.js';
+import { all, one, run } from './db.js';
 import { isoDate, tzIso } from './format.js';
 
 export function kpis() {
@@ -178,4 +178,66 @@ export function clientPayload(analystId) {
     healthy: mine.filter((a) => a.status === 'سليم').length,
   };
   return { mine, stats, reports: reports().slice(0, 3) };
+}
+
+// ---- write paths -------------------------------------------------------
+export function assetOptions() {
+  return all('SELECT id, code, name FROM assets ORDER BY name LIMIT 300');
+}
+
+export function nextFindingRef() {
+  const row = one("SELECT max(cast(substr(ref, 5) AS integer)) AS n FROM findings WHERE ref LIKE 'FND-%'");
+  return `FND-${(row.n || 1200) + 1}`;
+}
+
+export function createFinding({ title, asset_id, severity, status, cve, cvss }) {
+  const ref = nextFindingRef();
+  run(`INSERT INTO findings (ref, title, asset_id, severity, cve, cvss, discovered_at, status, owner)
+       VALUES (?,?,?,?,?,?,?,?,?)`,
+    ref, title, Number(asset_id), severity, cve || '—', Number(cvss) || 0,
+    new Date().toISOString().slice(0, 19).replace('T', ' '), status, 'محمود سليم');
+  return ref;
+}
+
+export function findingById(id) {
+  return one('SELECT f.*, a.name AS asset FROM findings f JOIN assets a ON a.id = f.asset_id WHERE f.id = ?', Number(id));
+}
+
+export function deleteFinding(id) {
+  run('DELETE FROM remediation WHERE finding_id = ?', Number(id));
+  run('DELETE FROM findings WHERE id = ?', Number(id));
+}
+
+export function assetById(id) {
+  return one('SELECT * FROM assets WHERE id = ?', Number(id));
+}
+
+export function findingsForAsset(id) {
+  return one('SELECT count(*) AS n FROM findings WHERE asset_id = ?', Number(id)).n;
+}
+
+export function deleteAsset(id) {
+  run('DELETE FROM assets WHERE id = ?', Number(id));
+}
+
+export function userById(id) {
+  return one('SELECT * FROM users WHERE id = ?', Number(id));
+}
+
+export function userByEmail(email) {
+  return one('SELECT * FROM users WHERE lower(email) = ?', String(email || '').trim().toLowerCase());
+}
+
+export function adminCount() {
+  return one("SELECT count(*) AS n FROM users WHERE role = 'admin'").n;
+}
+
+export function createUser({ name, email, role, job_title, password_hash, phone }) {
+  run(`INSERT INTO users (name, email, password_hash, role, job_title, phone, photo, analyst_id, client_id)
+       VALUES (?,?,?,?,?,?,?,NULL,NULL)`,
+    name, String(email).trim().toLowerCase(), password_hash, role, job_title || '', phone || '', '/img/tm-1.jpg');
+}
+
+export function deleteUser(id) {
+  run('DELETE FROM users WHERE id = ?', Number(id));
 }
