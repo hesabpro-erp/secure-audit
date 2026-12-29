@@ -68,7 +68,7 @@ export function dashboardPage({ user, kpis, series, fstats, astats, activity, fi
   return adminShell({ user, title: 'لوحة التحكم', active: '/app', content, flash });
 }
 
-export function assetsPage({ user, rows, stats, kinds, opts, filters }) {
+export function assetsPage({ user, rows, total = rows.length, stats, kinds, opts, filters }) {
   const content = `
   <div class="kpi-grid">
     ${kpi('إجمالي الأصول', num(stats.total), 'مصنفة بالنوع والبيئة')}
@@ -87,7 +87,7 @@ export function assetsPage({ user, rows, stats, kinds, opts, filters }) {
     </form>
   </div></div>
   <section class="card">
-    <div class="card-head"><h3>جرد الأصول</h3><span class="muted">${num(rows.length)} أصل</span></div>
+    <div class="card-head"><h3>جرد الأصول</h3><span class="muted">${total > rows.length ? `${num(rows.length)} من ${num(total)}` : `${num(total)}`}</span></div>
     <div class="table-wrap"><table class="data">
       <thead><tr><th>الكود</th><th>الأصل</th><th>النوع</th><th>البيئة</th><th>المالك</th><th>الخطورة</th><th>العنوان</th><th>الحالة</th><th></th></tr></thead>
       <tbody>${rows.map((a) => `<tr>
@@ -149,7 +149,7 @@ export function scopePage({ user, kinds, stats, settings, topAssets }) {
   return adminShell({ user, title: 'النطاق', active: '/app/scope', content });
 }
 
-export function checksPage({ user, rows, stats, opts, filters }) {
+export function checksPage({ user, rows, total = rows.length, stats, opts, filters }) {
   const content = `
   <div class="kpi-grid">
     ${kpi('فحوصات مسجلة', num(stats.total), 'على كل الأصول')}
@@ -166,7 +166,7 @@ export function checksPage({ user, rows, stats, opts, filters }) {
     </form>
   </div></div>
   <section class="card">
-    <div class="card-head"><h3>سجل الفحوصات</h3><span class="muted">${num(rows.length)} فحص</span></div>
+    <div class="card-head"><h3>سجل الفحوصات</h3><span class="muted">${total > rows.length ? `${num(rows.length)} من ${num(total)}` : `${num(total)}`}</span></div>
     <div class="table-wrap"><table class="data">
       <thead><tr><th>الكود</th><th>الفحص</th><th>الأصل</th><th>النوع</th><th>آخر تشغيل</th><th>المدة</th><th>نتائج</th><th>الحالة</th></tr></thead>
       <tbody>${rows.map((c) => `<tr>
@@ -207,7 +207,7 @@ export function findingsPage({ user, rows, total = rows.length, stats, sev, opts
       <h3>الثغرات</h3>
       <span class="muted" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         ${sev.map((s) => `${sevChip(s.severity)} <span class="cell-muted">${num(s.n)}</span>`).join(' ')}
-        <span class="cell-muted">· ${total > rows.length ? `${num(rows.length)} من ${num(total)}` : `${num(total)} صف`}</span>
+        <span class="cell-muted">·</span> <span class="cell-muted">${total > rows.length ? `${num(rows.length)} من ${num(total)}` : `${num(total)} صف`}</span>
       </span>
     </div>
     <div class="table-wrap"><table class="data">
@@ -228,7 +228,7 @@ export function findingsPage({ user, rows, total = rows.length, stats, sev, opts
   return adminShell({ user, title: 'الثغرات', active: '/app/findings', content });
 }
 
-export function remediationPage({ user, rows, stats, opts, filters }) {
+export function remediationPage({ user, rows, total = rows.length, stats, opts, filters }) {
   const content = `
   <div class="kpi-grid">
     ${kpi('مهام المعالجة', num(stats.total), 'مرتبطة بالثغرات')}
@@ -244,7 +244,7 @@ export function remediationPage({ user, rows, stats, opts, filters }) {
     </form>
   </div></div>
   <section class="card">
-    <div class="card-head"><h3>خطة المعالجة</h3><span class="muted">${num(rows.length)} مهمة</span></div>
+    <div class="card-head"><h3>خطة المعالجة</h3><span class="muted">${total > rows.length ? `${num(rows.length)} من ${num(total)}` : `${num(total)}`}</span></div>
     <div class="table-wrap"><table class="data">
       <thead><tr><th>المرجع</th><th>الإجراء</th><th>الثغرة</th><th>الأصل</th><th>الخطورة</th><th>المسؤول</th><th>الاستحقاق</th><th>التقدم</th><th>الحالة</th></tr></thead>
       <tbody>${rows.map((r) => `<tr>

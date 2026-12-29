@@ -47,6 +47,18 @@ export const EN = {
   'الإبلاغ عن ثغرة': 'Report a vulnerability',
   'منصة فحص أمني عربية': 'An Arabic security scanning platform',
   'التنبيهات': 'Notifications',
+  'فحص': 'checks',
+  'مهمة': 'tasks',
+  'صف': 'rows',
+  'أصل': 'assets',
+  'القائمة': 'Menu',
+  'إغلاق القائمة': 'Close menu',
+  'حذف': 'Delete',
+  'حالة الثغرة': 'Finding status',
+  'ابحث بالاسم أو الكود أو عنوان IP': 'Search by name, code or IP address',
+  'ابحث بالعنوان أو المرجع أو الأصل': 'Search by title, reference or asset',
+  'اكتب الأصل والسبب': 'Name the asset and the reason',
+  'الرجوع': 'Back',
 
   // admin shell
   'لوحة التحكم': 'Dashboard',
@@ -184,6 +196,7 @@ const PATTERNS = [
   [/^(\d+)\s+(يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر)$/,
     (m, d, mon) => `${d} ${MONTHS_EN_SHORT[MONTHS_AR.indexOf(mon)]}`],
   [/^(.*) · حصن$/, (m, head) => `${translateText(head)} · Hisn`],
+  [/^(\d[\d,]*) من (\d[\d,]*)\s+(.+)$/, (m, a, b, unit) => `${a} of ${b} ${translateText(unit)}`],
   [/^(\d[\d,]*) من (\d[\d,]*)$/, (m, a, b) => `${a} of ${b}`],
   [/^(\d[\d,]*) د$/, (m, n) => `${n} min`],
   [/^(\d[\d,]*) ملاحظة$/, (m, n) => `${n} notes`],
@@ -269,6 +282,12 @@ function core(raw) {
     if (done.some(Boolean)) return parts.map((x, i) => done[i] ?? x).join(' · ');
   }
   return null;
+}
+
+// The English rendering of one value, for callers outside the page translator
+// (the list search compares against what the page prints).
+export function enOf(value) {
+  return translateText(value);
 }
 
 function translateText(raw) {

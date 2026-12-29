@@ -193,14 +193,15 @@ const server = http.createServer(async (req, res) => {
       if (pathname === '/app') {
         sendHtml(res, admin.dashboardPage({
           user, kpis: q.kpis(), series: q.dailySeries(14), fstats: q.findingStats(), astats: q.assetStats(),
-          activity: q.activityFeed(), findings: q.findings({ severity: 'sev:critical', status: 'fst:open', limit: 5 }), flash: msg,
+          activity: q.activityFeed(), findings: q.findings({ severity: 'sev:critical', status: 'fst:open', limit: 5 }).rows, flash: msg,
         }));
         return;
       }
       if (pathname === '/app/assets') {
         const filters = { q: url.searchParams.get('q') || '', kind: url.searchParams.get('kind') || '', env: url.searchParams.get('env') || '', status: url.searchParams.get('status') || '' };
+        const found = q.assets({ ...filters, limit: 40 });
         sendHtml(res, admin.assetsPage({
-          user, rows: q.assets({ ...filters, limit: 40 }), stats: q.assetStats(), kinds: q.assetKinds(),
+          user, rows: found.rows, total: found.total, stats: q.assetStats(), kinds: q.assetKinds(),
           opts: { kinds: q.assetKinds().map((k) => k.kind), envs: ['env:prod', 'env:test', 'env:dev'], statuses: ['ast:healthy', 'ast:outdated', 'ast:exposed', 'ast:review'] },
           filters,
         }));
@@ -212,8 +213,9 @@ const server = http.createServer(async (req, res) => {
       }
       if (pathname === '/app/checks') {
         const filters = { kind: url.searchParams.get('kind') || '', status: url.searchParams.get('status') || '' };
+        const found = q.checks({ ...filters, limit: 30 });
         sendHtml(res, admin.checksPage({
-          user, rows: q.checks({ ...filters, limit: 30 }), stats: q.checkStats(),
+          user, rows: found.rows, total: found.total, stats: q.checkStats(),
           opts: { kinds: ['منافذ', 'تحديثات', 'تكوين', 'شهادات', 'صلاحيات', 'نسخ'] }, filters,
         }));
         return;
@@ -320,15 +322,17 @@ const server = http.createServer(async (req, res) => {
       }
       if (pathname === '/app/findings') {
         const filters = { q: url.searchParams.get('q') || '', severity: url.searchParams.get('severity') || '', status: url.searchParams.get('status') || '' };
+        const found = q.findings({ ...filters, limit: 30 });
         sendHtml(res, admin.findingsPage({
-          user, rows: q.findings({ ...filters, limit: 30 }), total: q.findingsTotal(filters), stats: q.findingStats(), sev: q.severityBreakdown(),
+          user, rows: found.rows, total: found.total, stats: q.findingStats(), sev: q.severityBreakdown(),
           opts: { severities: ['sev:critical', 'sev:high', 'sev:medium', 'sev:low'], statuses: ['fst:open', 'fst:fixing', 'fst:fixed', 'fst:accepted'] }, filters,
         }));
         return;
       }
       if (pathname === '/app/remediation') {
         const filters = { status: url.searchParams.get('status') || '' };
-        sendHtml(res, admin.remediationPage({ user, rows: q.remediation({ ...filters }), stats: q.remediationStats(), opts: { statuses: ['rem:fixing', 'rem:awaiting', 'rem:fixed'] }, filters }));
+        const found = q.remediation({ ...filters });
+        sendHtml(res, admin.remediationPage({ user, rows: found.rows, total: found.total, stats: q.remediationStats(), opts: { statuses: ['rem:fixing', 'rem:awaiting', 'rem:fixed'] }, filters }));
         return;
       }
       if (pathname === '/app/risk') { sendHtml(res, admin.riskPage({ user, rows: q.risks() })); return; }

@@ -455,9 +455,11 @@ table.data tbody tr:hover { background: #fbfbff; }
 .topbar .drawer-btn { display: none; }
 .side-brand .side-close { display: none; background: transparent; color: rgba(255,255,255,.85); border: 0; padding: 4px; }
 
-/* Tablet band only: the sidebar is a drawer, opened from the topbar.
-   The rules for <=430 (phone strip) and >=901 (full sidebar) are untouched. */
-@media (min-width: 431px) and (max-width: 900px) {
+/* One header rule below the desktop breakpoint: the sidebar is a drawer opened
+   from the topbar, at the tablet and at the phone. The nav is a vertical list
+   inside it and sign out sits at the bottom of the drawer, so no width spends
+   its first screen on chrome. >=901 keeps the full sidebar. */
+@media (max-width: 900px) {
   .sidebar {
     position: fixed; inset-inline-start: 0; top: 0; height: 100vh; width: 268px; max-width: 84vw;
     z-index: 60; transform: translateX(-100%); transition: transform .18s ease;
@@ -473,5 +475,14 @@ table.data tbody tr:hover { background: #fbfbff; }
   .drawer-backdrop { position: fixed; inset: 0; background: rgba(11,18,32,.42); z-index: 50; }
   .drawer-backdrop[hidden] { display: none; }
   .side-brand .side-close { display: inline-flex; }
-  .side-brand { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .side-brand { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px 12px; }
+  /* Undo the phone strip: inside the drawer the nav is a list with its icons,
+     and sign out is a full-width button at the bottom of the drawer. */
+  .side-nav a .ico { display: inline-flex; }
+  .side-nav a { font-size: 13.5px; }
+  .side-foot { display: block; border-top: 0; margin-top: auto; padding-top: 10px; }
+  .side-foot .who { font-size: 13px; }
+  .side-foot div { font-size: 12px; }
+  .side-foot form { margin-top: 10px !important; }
+  .side-foot form .btn { width: 100% !important; height: 38px; font-size: 13px; }
 }
