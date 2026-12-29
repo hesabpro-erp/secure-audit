@@ -422,3 +422,6 @@ td.cell-muted, td .ref { white-space: nowrap; }
 .btn-danger { background: #b42318; border-color: #b42318; color: #fff; }
 .row-del { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 8px; color: var(--muted); border: 1px solid var(--line); }
 .row-del:hover { color: #b42318; border-color: #f0c2bd; background: #fef2f2; }
+
+/* Phone numbers, emails and ids read left to right inside Arabic text. */
+[dir="ltr"] { unicode-bidi: isolate; }

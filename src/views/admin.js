@@ -89,7 +89,7 @@ export function assetsPage({ user, rows, stats, kinds, opts, filters }) {
   <section class="card">
     <div class="card-head"><h3>جرد الأصول</h3><span class="muted">${num(rows.length)} أصل</span></div>
     <div class="table-wrap"><table class="data">
-      <thead><tr><th>الكود</th><th>الأصل</th><th>النوع</th><th>البيئة</th><th>المالك</th><th>الخطورة</th><th>العنوان</th><th>الحالة</th></tr></thead>
+      <thead><tr><th>الكود</th><th>الأصل</th><th>النوع</th><th>البيئة</th><th>المالك</th><th>الخطورة</th><th>العنوان</th><th>الحالة</th><th></th></tr></thead>
       <tbody>${rows.map((a) => `<tr>
         <td class="cell-muted">${esc(a.code)}</td>
         <td class="cell-strong">${esc(a.name)}</td>
@@ -99,7 +99,7 @@ export function assetsPage({ user, rows, stats, kinds, opts, filters }) {
         <td>${sevChip(a.criticality)}</td>
         <td class="cell-muted">${esc(a.ip)}</td>
         <td>${astChip(a.status)}</td>
-        <td><a class="row-del" href="/app/findings/${f.id}/delete" title="حذف">${icon('close', 14)}</a></td>
+        <td><a class="row-del" href="/app/assets/${a.id}/delete" title="حذف">${icon('close', 14)}</a></td>
       </tr>`).join('')}</tbody>
     </table></div>
   </section>`;
@@ -373,8 +373,8 @@ export function adminPage({ user, settings, accounts, flash, error }) {
       <div class="card-body">
         <form class="form-grid" method="post" action="/app/admin">
           <label class="field full"><span>اسم المنصة</span><input name="brand_name" value="${esc(get('brand_name'))}" /></label>
-          <label class="field"><span>هاتف الدعم</span><input name="support_phone" value="${esc(get('support_phone'))}" /></label>
-          <label class="field"><span>بريد الدعم</span><input name="support_email" value="${esc(get('support_email'))}" /></label>
+          <label class="field"><span>هاتف الدعم</span><input name="support_phone" dir="ltr" value="${esc(get('support_phone'))}" /></label>
+          <label class="field"><span>بريد الدعم</span><input name="support_email" dir="ltr" value="${esc(get('support_email'))}" /></label>
           <label class="field"><span>نافذة الفحص</span><input name="scan_window" value="${esc(get('scan_window'))}" /></label>
           <label class="field"><span>هدف الإصلاح ٪</span><input name="remediation_target" value="${esc(get('remediation_target'))}" /></label>
           <button class="btn btn-cta" type="submit">حفظ الإعدادات</button>

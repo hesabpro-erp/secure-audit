@@ -98,7 +98,7 @@ export function publicFooter({ lang = getLang(), path = '/' } = {}) {
       <p style="color:#5b6d63;font-size:13.5px;max-width:300px">منصة فحص أمني: جرد الأصول، فحوصات دورية، إدارة الثغرات والمعالجة، سجل مخاطر وتقارير شهرية — بالعربي على الكمبيوتر والموبايل.</p>
     </div>
     <div><h4>المنصة</h4><ul><li><a href="/#assets">الأصول</a></li><li><a href="/#checks">الفحص</a></li><li><a href="/login">تسجيل الدخول</a></li></ul></div>
-    <div><h4>التواصل</h4><ul><li>${esc(getSetting('support_email', 'support@hisn.app'))}</li><li>${esc(getSetting('support_phone', '0100 774 2211'))}</li><li>${esc(getSetting('scan_window', '١٢ ص — ٥ ص'))}</li></ul></div>
+    <div><h4>التواصل</h4><ul><li><span dir="ltr">${esc(getSetting('support_email', 'support@hisn.app'))}</span></li><li><span dir="ltr">${esc(getSetting('support_phone', '0100 774 2211'))}</span></li><li>${esc(getSetting('scan_window', '١٢ ص — ٥ ص'))}</li></ul></div>
     <div><h4>الثقة</h4><ul><li>سياسة الأمان</li><li>اتفاقية الخدمة</li><li>الإبلاغ عن ثغرة</li></ul></div>
   </div>
   <div class="note">${esc(getSetting('footer_note', 'بيانات تجريبية للعرض.'))} · © 2026 ${BRAND}</div>
