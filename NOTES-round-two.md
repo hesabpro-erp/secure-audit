@@ -31,3 +31,17 @@ Base: commit 5dc0f35. Live: https://secure-audit.onrender.com (owner app /app, p
 
 ## Reusable tooling
 - /workspace/tools/measure.mjs — puppeteer measurement of money/KPI line wraps, body dir, h-scroll. Run from an app dir with puppeteer-core installed there.
+
+## Progress log
+- 0ef0213 (on 5dc0f35): src/i18n.js added — LANGS, resolveLang, per-request setLang/getLang, EN dictionary keyed on Arabic source strings, whole-node PATTERNS for interpolated strings, localize(html, lang) rewrites <html lang/dir>, text nodes and placeholder/title/aria-label/alt, restores script/style blocks, converts Arabic-Indic digits. /lang/:lang route + sa_lang cookie (1 year). Nav pill is a real link (langPill()). Pricing block, plans array, nav item and footer link removed; CTA now دخول. Login demo rows: role / email · password / what you get.
+- Verified: EN landing html lang="en" dir="ltr", Arabic tokens 379 -> 75 (remaining = seeded data values + <title>); EN login 18 (the new demo "what you get" lines).
+- App has NO client-side JS (no public/*.js, no <script>, no innerHTML/fetch, no inline handlers, no CSS content: words). Every interaction is a GET form or POST+302. localize pass is sound app-wide.
+- Decision: confirm-delete is a server-rendered page (not JS confirm()), so its text passes through the dictionary.
+
+## Next
+1. Display-value map (dv(lang, value)) for seeded data: 12 finding titles, 20 asset names, 6 kinds, 6 check names, 6 risk titles, 8 remediation actions, 6 analyst names/roles/teams, plus all enumerations. Wire into landing + admin + mobile views.
+2. Logo mark: shield/battlement inline SVG, 16px topbar to hero, used in nav/sidebar/login/phone.
+3. CRUD: findings/assets/accounts create + delete, server-rendered confirm page, refusal message when referenced ("this asset has 14 findings..."), cannot delete signed-in account, cannot delete last admin.
+4. Charts: 3 labels (first/mid/last via same helper as tooltip), legend naming both series, per-bar tooltip — landing hero AND dashboard.
+5. Phone apps /m/agent /m/client, width sweep 375/768/1280/1920 with scrollWidth numbers, EN + AR.
+6. Last, if run remains: real CVEs per finding template (NVD-checked, CVSS from the record, blank where none).
