@@ -65,9 +65,9 @@ export const EN = {
     'Fast and simple on desktop and phone, in Arabic and English. Every asset inventoried, checks on a schedule, findings ranked by severity, fixes with due dates.',
   'جرّب دلوقتي': 'Try it now',
   'شاهد العرض': 'See the tour',
-  'أصل': 'assets',
-  'ثغرات حرجة': 'critical findings',
-  'تم إصلاحه': 'fixed',
+  'أصل': 'Assets',
+  'ثغرات حرجة': 'Critical findings',
+  'تم إصلاحه': 'Fixed',
   'حالة الأمان': 'Security status',
   'خادم الويب': 'Web server',
   'قاعدة البيانات': 'Database',
@@ -150,6 +150,7 @@ export const EN = {
   'تطوير': 'Development',
   'معرّض': 'Exposed',
   'قيد الفحص': 'Under review',
+  'إجمالي الأصول': 'Total assets',
 };
 
 // Whole-node patterns for strings built with numbers or data.
@@ -200,6 +201,9 @@ const PATTERNS = [
   [/^(\d[\d,]*) متاح الآن$/, (m, n) => `${n} available now`],
   [/^(\d[\d,]*) أصل$/, (m, n) => `${n} assets`],
   [/^(\d[\d,]*) معرّض$/, (m, n) => `${n} exposed`],
+  [/^(\d[\d,]*) مفتوحة · (\d[\d,]*) قيد المعالجة$/, (m, a, b) => `${a} open · ${b} in progress`],
+  [/^(\d[\d,]*) مُصلحة · (\d[\d,]*) مقبولة المخاطر$/, (m, a, b) => `${a} fixed · ${b} risk accepted`],
+  [/^(\d[\d,]*) أصل مصنف حرج الخطورة · (\d[\d,]*) ثغرة قيد المعالجة$/, (m, a, b) => `${a} assets marked critical · ${b} findings in progress`],
   [/^(\d[\d,]*) حرجة إجمالًا$/, (m, n) => `${n} critical in total`],
   [/^(\d[\d,]*) ثغرة مفتوحة إجمالًا$/, (m, n) => `${n} open findings in total`],
   [/^(\d[\d,]*) قاعدة تحت الفحص$/, (m, n) => `${n} databases under scan`],

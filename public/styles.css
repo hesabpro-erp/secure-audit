@@ -403,3 +403,12 @@ table.data tbody tr:hover { background: #fbfbff; }
 
 /* References and CVE ids stay on one line. */
 td.cell-muted, td .ref { white-space: nowrap; }
+
+/* Logo lockup: mark plus wordmark, one weight everywhere. */
+.lockup { display: inline-flex; align-items: center; gap: 8px; }
+.lockup .logo-mark { flex: none; }
+.lockup-name { font-weight: 800; letter-spacing: 0; }
+
+/* Panel total line and the note that follows it. */
+.stat-line.total { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 10px; font-weight: 800; }
+.panel-note { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.6; }

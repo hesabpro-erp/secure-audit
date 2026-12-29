@@ -55,6 +55,21 @@ export function globeIcon() {
 
 export const BRAND = 'حصن';
 
+// The mark: a keep with battlements over a shield field, one weight, drawn to read
+// at 16px in the topbar and at 40px on the landing.
+export function logoMark(size = 28) {
+  return `<svg class="logo-mark" width="${size}" height="${size}" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+  <path d="M16 2.5l10 4.2v8.1c0 6.4-4.2 11.6-10 14.2-5.8-2.6-10-7.8-10-14.2V6.7z" fill="currentColor" opacity=".14"/>
+  <path d="M16 2.5l10 4.2v8.1c0 6.4-4.2 11.6-10 14.2-5.8-2.6-10-7.8-10-14.2V6.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M11 12.5v-3h2.6v1.7h2.4V9.5h2.4v1.7h2.6v3z" fill="currentColor"/>
+  <path d="M12.4 17.2h7.2v4.4h-7.2z" fill="currentColor" opacity=".55"/>
+</svg>`;
+}
+
+export function lockup(size = 28) {
+  return `<span class="lockup">${logoMark(size)}<span class="lockup-name">${BRAND}</span></span>`;
+}
+
 export function langPill(lang, path) {
   return `<a class="lang-pill" href="/lang/${otherLang(lang)}?next=${encodeURIComponent(path)}">${globeIcon()}<span>${lang === 'ar' ? 'EN' : 'عربي'}</span></a>`;
 }
@@ -63,7 +78,7 @@ export function publicNav({ active = '', lang = getLang(), path = '/' } = {}) {
   const links = [['/', 'الرئيسية'], ['/#assets', 'الأصول'], ['/#checks', 'الفحص'], ['/#reports', 'التقارير']];
   return `<header class="nav">
   <div class="nav-inner">
-    <a class="brand" href="/">${BRAND}</a>
+    <a class="brand" href="/">${lockup(28)}</a>
     <nav class="nav-links">
       ${links.map(([href, label]) => `<a href="${href}"${active === label ? ' class="on"' : ''}>${label}</a>`).join('\n      ')}
     </nav>
@@ -79,7 +94,7 @@ export function publicFooter({ lang = getLang(), path = '/' } = {}) {
   return `<footer class="footer">
   <div class="footer-inner">
     <div>
-      <div class="brand" style="margin:0 0 8px;font-size:20px">${BRAND}</div>
+      <div class="brand" style="margin:0 0 8px;font-size:20px">${lockup(24)}</div>
       <p style="color:#5b6d63;font-size:13.5px;max-width:300px">منصة فحص أمني: جرد الأصول، فحوصات دورية، إدارة الثغرات والمعالجة، سجل مخاطر وتقارير شهرية — بالعربي على الكمبيوتر والموبايل.</p>
     </div>
     <div><h4>المنصة</h4><ul><li><a href="/#assets">الأصول</a></li><li><a href="/#checks">الفحص</a></li><li><a href="/login">تسجيل الدخول</a></li></ul></div>
@@ -107,7 +122,7 @@ const NAV = [
 export function adminShell({ user, title, active, content, flash = '', error = '', lang = getLang(), path = '/app' }) {
   const shell = `<div class="shell">
   <aside class="sidebar">
-    <div class="side-brand">${BRAND}</div>
+    <div class="side-brand">${lockup(24)}</div>
     <nav class="side-nav">
       ${NAV.map(([href, label, ico]) => `<a href="${href}"${href === active ? ' class="active"' : ''}><span class="ico">${icon(ico, 16)}</span><span class="lbl">${label}</span></a>`).join('\n      ')}
     </nav>

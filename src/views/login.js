@@ -1,10 +1,10 @@
-import { esc, doc, BRAND } from './layout.js';
+import { esc, doc, BRAND, lockup } from './layout.js';
 import { num, pct } from '../format.js';
 
 export function loginPage({ kpis, error = '', next = '', lang = 'ar' }) {
   const body = `<div class="auth-wrap">
   <aside class="auth-side">
-    <div class="brand" style="color:#fff;font-size:22px">${BRAND}</div>
+    <div class="brand" style="color:#fff;font-size:22px">${lockup(30)}</div>
     <h2>أصولك وثغراتك في لوحة واحدة</h2>
     <p>جرد أصول، فحوصات دورية، ثغرات مرتبة بالخطورة، معالجة بتواريخ استحقاق، وتقارير شهرية جاهزة للإدارة.</p>
     <div class="stats">

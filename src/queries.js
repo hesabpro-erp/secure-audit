@@ -47,6 +47,7 @@ export function assetStats() {
     healthy: one("SELECT count(*) AS n FROM assets WHERE status = 'سليم'").n,
     outdated: one("SELECT count(*) AS n FROM assets WHERE status = 'تحديث مطلوب'").n,
     exposed: one("SELECT count(*) AS n FROM assets WHERE status = 'معرّض'").n,
+    review: one("SELECT count(*) AS n FROM assets WHERE status = 'قيد الفحص'").n,
     critical: one("SELECT count(*) AS n FROM assets WHERE criticality = 'حرج'").n,
   };
 }

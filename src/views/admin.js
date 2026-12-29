@@ -25,8 +25,8 @@ export function dashboardPage({ user, kpis, series, fstats, astats, activity, fi
   const content = `
   <div class="kpi-grid three">
     ${kpi('أصل', num(kpis.assets), `${num(astats.exposed)} معرّض · ${num(astats.outdated)} يحتاج تحديث`)}
-    ${kpi('ثغرات حرجة', num(kpis.critical), `${num(fstats.open)} ثغرة مفتوحة إجمالًا`, 'down')}
-    ${kpi('تم إصلاحه', pct(kpis.fixed_pct), `${num(fstats.fixed)} من ${num(fstats.total)} ثغرة`, 'up')}
+    ${kpi('ثغرات حرجة', num(kpis.critical), `${num(fstats.open)} مفتوحة · ${num(fstats.fixing)} قيد المعالجة`, 'down')}
+    ${kpi('تم إصلاحه', pct(kpis.fixed_pct), `${num(fstats.fixed)} مُصلحة · ${num(fstats.accepted)} مقبولة المخاطر`, 'up')}
   </div>
 
   <div class="split-2-1">
@@ -40,8 +40,9 @@ export function dashboardPage({ user, kpis, series, fstats, astats, activity, fi
         <div class="stat-line"><span>أصول سليمة</span><b>${num(astats.healthy)}</b></div>
         <div class="stat-line"><span>تحتاج تحديثًا</span><b>${num(astats.outdated)}</b></div>
         <div class="stat-line"><span>معرّضة</span><b>${num(astats.exposed)}</b></div>
-        <div class="stat-line"><span>أصول حرجة</span><b>${num(astats.critical)}</b></div>
-        <div class="stat-line"><span>ثغرات قيد المعالجة</span><b>${num(fstats.fixing)}</b></div>
+        <div class="stat-line"><span>قيد الفحص</span><b>${num(astats.review)}</b></div>
+        <div class="stat-line total"><span>إجمالي الأصول</span><b>${num(astats.total)}</b></div>
+        <p class="panel-note">${num(astats.critical)} أصل مصنف حرج الخطورة · ${num(fstats.fixing)} ثغرة قيد المعالجة</p>
       </div>
     </section>
   </div>
