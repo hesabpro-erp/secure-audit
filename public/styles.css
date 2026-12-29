@@ -486,3 +486,45 @@ table.data tbody tr:hover { background: #fbfbff; }
   .side-foot form { margin-top: 10px !important; }
   .side-foot form .btn { width: 100% !important; height: 38px; font-size: 13px; }
 }
+
+/* The pager sits under the table it pages: previous, the page numbers, the
+   position, next. The numbers are separate buttons with a gap and the current
+   one is filled, so they never read as one number, in either direction. */
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 12px 16px; border-top: 1px solid var(--line); }
+.pager .btn.is-off { opacity: .45; pointer-events: none; }
+.pager-mid { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pager-num { min-width: 30px; height: 30px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; font-weight: 600; color: var(--ink, inherit); text-decoration: none; background: #fff; }
+.pager-num:hover { border-color: var(--muted); }
+.pager-num.is-on { background: var(--green-700, var(--green, #14532d)); border-color: var(--green-700, var(--green, #14532d)); color: #fff; }
+.pager-count { margin-inline-start: 8px; color: var(--muted); font-size: 12px; }
+@media (max-width: 430px) { .pager { justify-content: center; } .pager-mid { justify-content: center; } }
+
+/* Below the phone breakpoint a wide table becomes one card per row: the header
+   row is dropped and each cell carries its column name beside its value, so a
+   ten-column findings table reads top to bottom instead of scrolling sideways. */
+@media (max-width: 720px) {
+  .table-wrap { overflow: visible; }
+  table.data thead { display: none; }
+  table.data, table.data tbody, table.data tr, table.data td { display: block; width: 100%; }
+  table.data tr { border: 1px solid var(--line); border-radius: 12px; margin: 10px 12px; padding: 4px 0; background: #fff; }
+  table.data td {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 8px 14px; border-bottom: 1px dashed var(--line); text-align: end; min-width: 0;
+  }
+  table.data td:last-child { border-bottom: 0; }
+  table.data td::before {
+    content: attr(data-label); font-size: 11.5px; font-weight: 700; color: var(--muted);
+    text-align: start; flex: none;
+  }
+  table.data td:not([data-label])::before { display: none; }
+  table.data td.ta-end { justify-content: flex-start; }
+  table.data td.ta-end::before { display: none; }
+  table.data .cell-strong { min-width: 0; }
+  .data .cell-strong { min-width: 0; }
+}
+
+/* A chip is one word plus one number: it never breaks inside itself, and the
+   row wraps between chips. Without this, a chip and its count split across two
+   lines and, on an RTL page carrying English words, the count lands first. */
+.chip { white-space: nowrap; }
+.sev-pair { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }

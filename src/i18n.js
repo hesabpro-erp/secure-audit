@@ -352,7 +352,7 @@ export function localize(html, lang) {
   });
 
   out = out.replace(/>([^<>]+)</g, (m, text) => `>${translateText(text)}<`);
-  out = out.replace(/(placeholder|title|aria-label|alt)="([^"]*)"/g, (m, attr, value) => `${attr}="${escAttr(translateText(value))}"`);
+  out = out.replace(/(placeholder|title|aria-label|alt|data-label)="([^"]*)"/g, (m, attr, value) => `${attr}="${escAttr(translateText(value))}"`);
   out = out.replace(/(<meta name="description" content=")([^"]*)(")/g, (m, a, value, c) => `${a}${escAttr(translateText(value))}${c}`);
   out = latinDigits(out);
 

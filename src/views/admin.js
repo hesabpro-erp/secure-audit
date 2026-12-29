@@ -95,14 +95,14 @@ export function assetsPage({ user, rows, total = rows.length, stats, kinds, opts
     <div class="table-wrap"><table class="data">
       <thead><tr><th>الكود</th><th>الأصل</th><th>النوع</th><th>البيئة</th><th>المالك</th><th>الخطورة</th><th>العنوان</th><th>الحالة</th><th></th></tr></thead>
       <tbody>${paged.rows.map((a) => `<tr>
-        <td class="cell-muted">${esc(a.code)}</td>
-        <td class="cell-strong">${esc(a.name)}</td>
-        <td>${chip(a.kind, 'navy')}</td>
-        <td class="cell-muted">${esc(a.env)}</td>
-        <td class="cell-muted">${esc(a.owner)}</td>
-        <td>${sevChip(a.criticality)}</td>
-        <td class="cell-muted">${esc(a.ip)}</td>
-        <td>${astChip(a.status)}</td>
+        <td data-label="الكود" class="cell-muted">${esc(a.code)}</td>
+        <td data-label="الأصل" class="cell-strong">${esc(a.name)}</td>
+        <td data-label="النوع">${chip(a.kind, 'navy')}</td>
+        <td data-label="البيئة" class="cell-muted">${esc(a.env)}</td>
+        <td data-label="المالك" class="cell-muted">${esc(a.owner)}</td>
+        <td data-label="الخطورة">${sevChip(a.criticality)}</td>
+        <td data-label="العنوان" class="cell-muted">${esc(a.ip)}</td>
+        <td data-label="الحالة">${astChip(a.status)}</td>
         <td><a class="row-del" href="/app/assets/${a.id}/delete" title="حذف">${icon('close', 14)}</a></td>
       </tr>`).join('')}</tbody>
     </table></div>
@@ -177,14 +177,14 @@ export function checksPage({ user, rows, total = rows.length, stats, opts, filte
     <div class="table-wrap"><table class="data">
       <thead><tr><th>الكود</th><th>الفحص</th><th>الأصل</th><th>النوع</th><th>آخر تشغيل</th><th>المدة</th><th>نتائج</th><th>الحالة</th></tr></thead>
       <tbody>${paged.rows.map((c) => `<tr>
-        <td class="cell-muted">${esc(c.code)}</td>
-        <td class="cell-strong">${esc(c.name)}</td>
-        <td>${esc(c.asset)}</td>
-        <td>${chip(c.asset_kind, 'navy')}</td>
-        <td class="cell-muted">${arShortDate(c.last_run)}</td>
-        <td>${num(c.duration_min)} د</td>
-        <td>${num(c.findings)}</td>
-        <td>${chip(c.status, c.status === 'chk:done' ? 'green' : c.status === 'chk:failed' ? 'red' : 'navy')}</td>
+        <td data-label="الكود" class="cell-muted">${esc(c.code)}</td>
+        <td data-label="الفحص" class="cell-strong">${esc(c.name)}</td>
+        <td data-label="الأصل">${esc(c.asset)}</td>
+        <td data-label="النوع">${chip(c.asset_kind, 'navy')}</td>
+        <td data-label="آخر تشغيل" class="cell-muted">${arShortDate(c.last_run)}</td>
+        <td data-label="المدة">${num(c.duration_min)} د</td>
+        <td data-label="نتائج">${num(c.findings)}</td>
+        <td data-label="الحالة">${chip(c.status, c.status === 'chk:done' ? 'green' : c.status === 'chk:failed' ? 'red' : 'navy')}</td>
       </tr>`).join('')}</tbody>
     </table></div>
     ${pager({ lang, path: '/app/checks', filters, page: paged.page, pages: paged.pages })}
@@ -216,22 +216,22 @@ export function findingsPage({ user, rows, total = rows.length, stats, sev, opts
     <div class="card-head">
       <h3>الثغرات</h3>
       <span class="muted" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-        ${sev.map((s) => `${sevChip(s.severity)} <span class="cell-muted">${num(s.n)}</span>`).join(' ')}
+        ${sev.map((s) => `<span class="sev-pair">${sevChip(s.severity)}<span class="cell-muted">${num(s.n)}</span></span>`).join('')}
         <span class="cell-muted">·</span> <span class="cell-muted">${total > paged.rows.length ? `${num(paged.rows.length)} من ${num(total)}` : `${num(total)} صف`}</span>
       </span>
     </div>
     <div class="table-wrap"><table class="data">
       <thead><tr><th>المرجع</th><th>الثغرة</th><th>الأصل</th><th>الخطورة</th><th>CVSS</th><th>CVE</th><th>اكتُشفت</th><th>المسؤول</th><th>الحالة</th><th></th></tr></thead>
       <tbody>${paged.rows.map((f) => `<tr>
-        <td class="cell-muted cell-ref">${esc(f.ref)}</td>
-        <td class="cell-strong">${esc(f.title)}</td>
-        <td class="cell-muted">${esc(f.asset)}</td>
-        <td>${sevChip(f.severity)}</td>
-        <td>${f.cvss ? Number(f.cvss).toFixed(1) : '—'}</td>
-        <td class="cell-muted cell-cve">${esc(f.cve)}</td>
-        <td class="cell-muted">${arShortDate(f.discovered_at)}</td>
-        <td class="cell-muted">${esc(f.owner)}</td>
-        <td>${fstChip(f.status)}</td>
+        <td data-label="المرجع" class="cell-muted cell-ref">${esc(f.ref)}</td>
+        <td data-label="الثغرة" class="cell-strong">${esc(f.title)}</td>
+        <td data-label="الأصل" class="cell-muted">${esc(f.asset)}</td>
+        <td data-label="الخطورة">${sevChip(f.severity)}</td>
+        <td data-label="CVSS">${f.cvss ? Number(f.cvss).toFixed(1) : '—'}</td>
+        <td data-label="CVE" class="cell-muted cell-cve">${esc(f.cve)}</td>
+        <td data-label="اكتُشفت" class="cell-muted">${arShortDate(f.discovered_at)}</td>
+        <td data-label="المسؤول" class="cell-muted">${esc(f.owner)}</td>
+        <td data-label="الحالة">${fstChip(f.status)}</td>
       </tr>`).join('')}</tbody>
     </table></div>
     ${pager({ lang, path: '/app/findings', filters, page: paged.page, pages: paged.pages })}
@@ -261,15 +261,15 @@ export function remediationPage({ user, rows, total = rows.length, stats, opts, 
     <div class="table-wrap"><table class="data">
       <thead><tr><th>المرجع</th><th>الإجراء</th><th>الثغرة</th><th>الأصل</th><th>الخطورة</th><th>المسؤول</th><th>الاستحقاق</th><th>التقدم</th><th>الحالة</th></tr></thead>
       <tbody>${paged.rows.map((r) => `<tr>
-        <td class="cell-muted">${esc(r.ref)}</td>
-        <td class="cell-strong">${esc(r.action)}</td>
-        <td class="cell-muted">${esc(r.finding)}</td>
-        <td class="cell-muted">${esc(r.asset)}</td>
-        <td>${sevChip(r.severity)}</td>
-        <td class="cell-muted">${esc(r.owner)}</td>
-        <td class="cell-muted">${arShortDate(r.due_day)}</td>
-        <td><div style="display:flex;align-items:center;gap:8px"><div class="progress" style="width:70px"><i style="width:${r.progress}%"></i></div><span class="cell-strong">${r.progress}%</span></div></td>
-        <td>${chip(r.status, r.status === 'rem:fixed' ? 'green' : r.status === 'rem:awaiting' ? 'grey' : 'amber')}</td>
+        <td data-label="المرجع" class="cell-muted">${esc(r.ref)}</td>
+        <td data-label="الإجراء" class="cell-strong">${esc(r.action)}</td>
+        <td data-label="الثغرة" class="cell-muted">${esc(r.finding)}</td>
+        <td data-label="الأصل" class="cell-muted">${esc(r.asset)}</td>
+        <td data-label="الخطورة">${sevChip(r.severity)}</td>
+        <td data-label="المسؤول" class="cell-muted">${esc(r.owner)}</td>
+        <td data-label="الاستحقاق" class="cell-muted">${arShortDate(r.due_day)}</td>
+        <td data-label="التقدم"><div style="display:flex;align-items:center;gap:8px"><div class="progress" style="width:70px"><i style="width:${r.progress}%"></i></div><span class="cell-strong">${r.progress}%</span></div></td>
+        <td data-label="الحالة">${chip(r.status, r.status === 'rem:fixed' ? 'green' : r.status === 'rem:awaiting' ? 'grey' : 'amber')}</td>
       </tr>`).join('')}</tbody>
     </table></div>
     ${pager({ lang, path: '/app/remediation', filters, page: paged.page, pages: paged.pages })}
@@ -289,13 +289,13 @@ export function riskPage({ user, rows }) {
     <div class="table-wrap"><table class="data">
       <thead><tr><th>المرجع</th><th>الخطر</th><th>الاحتمال</th><th>الأثر</th><th>الدرجة</th><th>المالك</th><th>الحالة</th></tr></thead>
       <tbody>${rows.map((r) => `<tr>
-        <td class="cell-muted">${esc(r.ref)}</td>
-        <td class="cell-strong">${esc(r.title)}</td>
-        <td>${chip(r.likelihood, r.likelihood === 'lvl:high' ? 'red' : r.likelihood === 'lvl:medium' ? 'amber' : 'grey')}</td>
-        <td>${chip(r.impact, r.impact === 'lvl:high' ? 'red' : r.impact === 'lvl:medium' ? 'amber' : 'grey')}</td>
-        <td class="cell-strong">${num(r.score)}</td>
-        <td class="cell-muted">${esc(r.owner)}</td>
-        <td>${chip(r.status, r.status === 'risk:closed' ? 'green' : r.status === 'risk:fixing' ? 'amber' : 'red')}</td>
+        <td data-label="المرجع" class="cell-muted">${esc(r.ref)}</td>
+        <td data-label="الخطر" class="cell-strong">${esc(r.title)}</td>
+        <td data-label="الاحتمال">${chip(r.likelihood, r.likelihood === 'lvl:high' ? 'red' : r.likelihood === 'lvl:medium' ? 'amber' : 'grey')}</td>
+        <td data-label="الأثر">${chip(r.impact, r.impact === 'lvl:high' ? 'red' : r.impact === 'lvl:medium' ? 'amber' : 'grey')}</td>
+        <td data-label="الدرجة" class="cell-strong">${num(r.score)}</td>
+        <td data-label="المالك" class="cell-muted">${esc(r.owner)}</td>
+        <td data-label="الحالة">${chip(r.status, r.status === 'risk:closed' ? 'green' : r.status === 'risk:fixing' ? 'amber' : 'red')}</td>
       </tr>`).join('')}</tbody>
     </table></div>
   </section>`;
@@ -328,8 +328,8 @@ export function reportsPage({ user, rows, data }) {
     <div class="card-head"><h3>شهريًا</h3><span class="muted">اكتشاف وإصلاح</span></div>
     <div class="table-wrap"><table class="data">
       <thead><tr><th>الشهر</th><th>ثغرات مكتشفة</th><th>تم إصلاحها</th><th>نسبة الإصلاح</th></tr></thead>
-      <tbody>${data.monthly.map((m) => `<tr><td class="cell-strong">${esc(m.m)}</td><td>${num(m.found)}</td><td>${num(m.fixed)}</td>
-        <td>${pct(Math.round((100 * m.fixed) / m.found))}</td></tr>`).join('')}</tbody>
+      <tbody>${data.monthly.map((m) => `<tr><td data-label="الشهر" class="cell-strong">${esc(m.m)}</td><td data-label="ثغرات مكتشفة">${num(m.found)}</td><td data-label="تم إصلاحها">${num(m.fixed)}</td>
+        <td data-label="نسبة الإصلاح">${pct(Math.round((100 * m.fixed) / m.found))}</td></tr>`).join('')}</tbody>
     </table></div>
   </section>`;
   return adminShell({ user, title: 'التقارير', active: '/app/reports', content });
@@ -410,8 +410,8 @@ export function adminPage({ user, settings, accounts, flash, error }) {
       <div class="table-wrap"><table class="data">
         <thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th></th></tr></thead>
         <tbody>${accounts.map((a) => `<tr>
-          <td class="cell-strong">${esc(a.name)}</td><td class="cell-muted">${esc(a.email)}</td>
-          <td>${chip(a.role === 'admin' ? 'مدير' : a.role === 'agent' ? 'محلل' : 'مالك أصول', a.role === 'admin' ? 'navy' : 'grey')}</td>
+          <td data-label="الاسم" class="cell-strong">${esc(a.name)}</td><td data-label="البريد" class="cell-muted">${esc(a.email)}</td>
+          <td data-label="الدور">${chip(a.role === 'admin' ? 'مدير' : a.role === 'agent' ? 'محلل' : 'مالك أصول', a.role === 'admin' ? 'navy' : 'grey')}</td>
           <td>${a.id === user.id ? `<span class="cell-muted">أنت</span>` : `<a class="row-del" href="/app/admin/users/${a.id}/delete" title="حذف">${icon('close', 14)}</a>`}</td>
         </tr>`).join('')}</tbody>
       </table></div>
