@@ -24,9 +24,9 @@ const KINDS = [
   ['شبكة', 'as-6.jpg', 32],
   ['جهاز طرفي', 'as-2.jpg', 24],
 ];
-const ENVS = ['إنتاج', 'اختبار', 'تطوير'];
-const CRITS = ['حرج', 'مرتفع', 'متوسط', 'منخفض'];
-const ASSET_STATUS = ['سليم', 'تحديث مطلوب', 'معرّض', 'قيد الفحص'];
+const ENVS = ['env:prod', 'env:test', 'env:dev'];
+const CRITS = ['crit:critical', 'crit:high', 'crit:medium', 'crit:low'];
+const ASSET_STATUS = ['ast:healthy', 'ast:outdated', 'ast:exposed', 'ast:review'];
 const NAMES = ['خادم الويب الرئيسي', 'خادم الواجهة', 'قاعدة بيانات العملاء', 'قاعدة بيانات التقارير', 'جدار ناري خارجي', 'جدار ناري داخلي',
   'تطبيق الجوال', 'بوابة الدفع', 'شبكة الفرع الأول', 'شبكة الفرع الثاني', 'حاسب الإدارة', 'خادم الملفات', 'خادم البريد', 'بيئة الاختبار',
   'خادم النسخ الاحتياطي', 'موازن الحمل', 'خادم API', 'قاعدة بيانات الفواتير', 'جهاز المكتب الرئيسي', 'خادم المراقبة'];
@@ -44,14 +44,14 @@ const REAL_CVE = {
   'نسخة قديمة من OpenSSL تحتوي ثغرة معروفة': { cve: 'CVE-2023-0286', cvss: 7.4 },
 };
 
-const SEVS = ['حرج', 'مرتفع', 'متوسط', 'منخفض'];
-const FSTAT = ['مفتوح', 'قيد المعالجة', 'تم الإصلاح', 'مقبول'];
+const SEVS = ['sev:critical', 'sev:high', 'sev:medium', 'sev:low'];
+const FSTAT = ['fst:open', 'fst:fixing', 'fst:fixed', 'fst:accepted'];
 
 const REM_ACTIONS = ['تحديث الحزمة إلى الإصدار الآمن', 'إغلاق المنفذ وتقييد الوصول', 'تدوير كلمة المرور وتفعيل الخزنة',
   'تقليص الصلاحيات إلى الحد الأدنى', 'تفعيل التحقق بخطوتين', 'إعادة إصدار الشهادة', 'تشفير النسخ الاحتياطي', 'تحديث سياسة الجدار الناري'];
 
 const RISK_TITLES = ['انقطاع خدمة الدفع', 'تسريب بيانات عملاء', 'اختراق حساب إداري', 'توقف النسخ الاحتياطي', 'ثغرة في مكتبة طرف ثالث', 'هجوم تصيّد على الفريق'];
-const LEVELS = ['منخفض', 'متوسط', 'مرتفع'];
+const LEVELS = ['lvl:low', 'lvl:medium', 'lvl:high'];
 
 function seedDatabase() {
   createSchema();
@@ -59,13 +59,13 @@ function seedDatabase() {
     DELETE FROM findings; DELETE FROM remediation; DELETE FROM risks; DELETE FROM reports; DELETE FROM integrations;`);
 
   ANALYSTS.forEach((a, i) => run('INSERT INTO analysts (id,name,email,phone,role,team,photo,hired_at,capacity,status) VALUES (?,?,?,?,?,?,?,?,?,?)',
-    i + 1, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], i === 5 ? 'في إجازة' : 'متاح'));
+    i + 1, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], i === 5 ? 'an:leave' : 'an:available'));
 
   let n = 0;
   for (const [kind, photo, count] of KINDS) {
     for (let i = 0; i < count; i++) {
       n++;
-      const st = rnd() < 0.09 ? 'معرّض' : rnd() < 0.16 ? 'تحديث مطلوب' : rnd() < 0.1 ? 'قيد الفحص' : 'سليم';
+      const st = rnd() < 0.09 ? 'ast:exposed' : rnd() < 0.16 ? 'ast:outdated' : rnd() < 0.1 ? 'ast:review' : 'ast:healthy';
       run('INSERT INTO assets (code,name,kind,env,owner,criticality,status,ip,photo,added_at) VALUES (?,?,?,?,?,?,?,?,?,?)',
         `AST-${1000 + n}`, `${pick(NAMES)} ${i + 1}`, kind, pick(ENVS), pick(ANALYSTS)[0], pick(CRITS), st,
         `10.${ri(0, 9)}.${ri(0, 255)}.${ri(2, 254)}`, photo, dayAgo(ri(30, 700), 9));
@@ -78,15 +78,15 @@ function seedDatabase() {
     const a = pick(assets);
     run('INSERT INTO checks (code,name,kind,asset_id,last_run,duration_min,findings,status) VALUES (?,?,?,?,?,?,?,?)',
       `CHK-${4100 + i}`, `${pick(CHECK_NAMES)} · ${a.kind}`, pick(['منافذ', 'تحديثات', 'تكوين', 'شهادات', 'صلاحيات', 'نسخ']),
-      a.id, dayAgo(ri(0, 13), ri(1, 22)), ri(2, 38), ri(0, 7), rnd() < 0.08 ? 'فشل' : rnd() < 0.2 ? 'قيد التشغيل' : 'مكتمل');
+      a.id, dayAgo(ri(0, 13), ri(1, 22)), ri(2, 38), ri(0, 7), rnd() < 0.08 ? 'chk:failed' : rnd() < 0.2 ? 'chk:running' : 'chk:done');
   }
 
   const sevPlan = [];
-  for (let i = 0; i < 412; i++) sevPlan.push(i < 9 ? 'حرج' : i < 96 ? 'مرتفع' : i < 250 ? 'متوسط' : 'منخفض');
+  for (let i = 0; i < 412; i++) sevPlan.push(i < 9 ? 'sev:critical' : i < 96 ? 'sev:high' : i < 250 ? 'sev:medium' : 'sev:low');
   const fixedCount = 334;
   sevPlan.forEach((sev, i) => {
     const a = pick(assets);
-    const status = i < 9 ? 'مفتوح' : i - 9 < fixedCount ? 'تم الإصلاح' : i < fixedCount + 35 ? 'قيد المعالجة' : i < fixedCount + 49 ? 'مقبول' : 'مفتوح';
+    const status = i < 9 ? 'fst:open' : i - 9 < fixedCount ? 'fst:fixed' : i < fixedCount + 35 ? 'fst:fixing' : i < fixedCount + 49 ? 'fst:accepted' : 'fst:open';
     const title = pick(FINDING_TITLES);
     const real = REAL_CVE[title];
     run('INSERT INTO findings (ref,title,asset_id,severity,cve,cvss,discovered_at,status,owner) VALUES (?,?,?,?,?,?,?,?,?)',
@@ -95,25 +95,25 @@ function seedDatabase() {
       dayAgo(ri(0, 120), ri(1, 22)), status, pick(ANALYSTS)[0]);
   });
 
-  const fixable = db.prepare("SELECT id, owner, severity FROM findings WHERE status IN ('مفتوح','قيد المعالجة','تم الإصلاح') ORDER BY id LIMIT 180").all();
+  const fixable = db.prepare("SELECT id, owner, severity FROM findings WHERE status IN ('fst:open','fst:fixing','fst:fixed') ORDER BY id LIMIT 180").all();
   fixable.forEach((f, i) => run('INSERT INTO remediation (ref,finding_id,action,owner,due_day,status,progress) VALUES (?,?,?,?,?,?,?)',
     `REM-${700 + i}`, f.id, pick(REM_ACTIONS), f.owner, dayAgo(-ri(1, 30), 12),
-    f.severity === 'حرج' ? 'قيد المعالجة' : pick(['قيد المعالجة', 'تم الإصلاح', 'بانتظار الموافقة']), ri(10, 95)));
+    f.severity === 'sev:critical' ? 'rem:fixing' : pick(['rem:fixing', 'rem:fixed', 'rem:awaiting']), ri(10, 95)));
 
   for (let i = 0; i < 24; i++) {
     const l = pick(LEVELS), im = pick(LEVELS);
-    const sc = { 'منخفض': 1, 'متوسط': 2, 'مرتفع': 3 };
+    const sc = { 'lvl:low': 1, 'lvl:medium': 2, 'lvl:high': 3 };
     run('INSERT INTO risks (ref,title,likelihood,impact,score,owner,status) VALUES (?,?,?,?,?,?,?)',
-      `RSK-${300 + i}`, pick(RISK_TITLES), l, im, sc[l] * sc[im] * (1 + (i % 3)), pick(ANALYSTS)[0], pick(['مفتوح', 'قيد المعالجة', 'مغلق']));
+      `RSK-${300 + i}`, pick(RISK_TITLES), l, im, sc[l] * sc[im] * (1 + (i % 3)), pick(ANALYSTS)[0], pick(['risk:open', 'risk:fixing', 'risk:closed']));
   }
 
   const reportPhotos = ['rp-1.jpg', 'rp-2.jpg', 'rp-3.jpg', 'rp-4.jpg'];
   const months = ['ديسمبر ٢٠٢٦', 'نوفمبر ٢٠٢٦', 'أكتوبر ٢٠٢٦', 'سبتمبر ٢٠٢٦', 'أغسطس ٢٠٢٦', 'يوليو ٢٠٢٦'];
   months.forEach((m, i) => run('INSERT INTO reports (ref,title,period,findings,coverage,status,generated_at,photo) VALUES (?,?,?,?,?,?,?,?)',
-    `RPT-${90 + i}`, `تقرير الأمان الشهري — ${m}`, m, ri(28, 96), ri(72, 98), i === 0 ? 'جاهز' : 'منشور', dayAgo(i * 30 + 2, 12), reportPhotos[i % 4]));
+    `RPT-${90 + i}`, `تقرير الأمان الشهري — ${m}`, m, ri(28, 96), ri(72, 98), i === 0 ? 'rpt:ready' : 'rpt:published', dayAgo(i * 30 + 2, 12), reportPhotos[i % 4]));
 
-  [['Slack', 'إشعارات', 'متصل', 18420], ['Jira', 'تذاكر المعالجة', 'متصل', 2310], ['AWS', 'قراءة الأصول', 'متصل', 9640],
-    ['Azure AD', 'الهوية والصلاحيات', 'متصل', 5120], ['GitHub', 'فحص الشيفرة', 'يحتاج إذن', 0], ['Splunk', 'سجلات SOC', 'متصل', 44010]]
+  [['Slack', 'إشعارات', 'intg:connected', 18420], ['Jira', 'تذاكر المعالجة', 'intg:connected', 2310], ['AWS', 'قراءة الأصول', 'intg:connected', 9640],
+    ['Azure AD', 'الهوية والصلاحيات', 'intg:connected', 5120], ['GitHub', 'فحص الشيفرة', 'intg:needs_auth', 0], ['Splunk', 'سجلات SOC', 'intg:connected', 44010]]
     .forEach(([nm, k, st, ev], i) => run('INSERT INTO integrations (id,name,kind,status,last_sync,events) VALUES (?,?,?,?,?,?)', i + 1, nm, k, st, dayAgo(ri(0, 2), ri(6, 22)), ev));
 
   [['brand_name', 'حصن'], ['support_phone', '0100 774 2211'], ['support_email', 'support@hisn.app'],

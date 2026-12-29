@@ -3,11 +3,11 @@ import { isoDate, tzIso } from './format.js';
 
 export function kpis() {
   const assets = one('SELECT count(*) AS n FROM assets').n;
-  const critical = one("SELECT count(*) AS n FROM findings WHERE severity = 'حرج' AND status <> 'تم الإصلاح'").n;
+  const critical = one("SELECT count(*) AS n FROM findings WHERE severity = 'sev:critical' AND status <> 'fst:fixed'").n;
   const total = one('SELECT count(*) AS n FROM findings').n;
-  const fixed = one("SELECT count(*) AS n FROM findings WHERE status = 'تم الإصلاح'").n;
-  const open = one("SELECT count(*) AS n FROM findings WHERE status IN ('مفتوح','قيد المعالجة')").n;
-  const exposed = one("SELECT count(*) AS n FROM assets WHERE status IN ('معرّض','تحديث مطلوب')").n;
+  const fixed = one("SELECT count(*) AS n FROM findings WHERE status = 'fst:fixed'").n;
+  const open = one("SELECT count(*) AS n FROM findings WHERE status IN ('fst:open','fst:fixing')").n;
+  const exposed = one("SELECT count(*) AS n FROM assets WHERE status IN ('ast:exposed','ast:outdated')").n;
   return { assets, critical, fixed_pct: Math.round((100 * fixed) / total), total, fixed, open, exposed };
 }
 
@@ -39,24 +39,24 @@ export function assets({ q = '', kind = '', env = '', status = '', limit = 40 } 
   if (env) { w.push('env = ?'); a.push(env); }
   if (status) { w.push('status = ?'); a.push(status); }
   return all(`SELECT * FROM assets ${w.length ? 'WHERE ' + w.join(' AND ') : ''}
-    ORDER BY CASE criticality WHEN 'حرج' THEN 0 WHEN 'مرتفع' THEN 1 WHEN 'متوسط' THEN 2 ELSE 3 END, id LIMIT ?`, ...a, limit);
+    ORDER BY CASE criticality WHEN 'crit:critical' THEN 0 WHEN 'crit:high' THEN 1 WHEN 'crit:medium' THEN 2 ELSE 3 END, id LIMIT ?`, ...a, limit);
 }
 export function assetStats() {
   return {
     total: one('SELECT count(*) AS n FROM assets').n,
-    healthy: one("SELECT count(*) AS n FROM assets WHERE status = 'سليم'").n,
-    outdated: one("SELECT count(*) AS n FROM assets WHERE status = 'تحديث مطلوب'").n,
-    exposed: one("SELECT count(*) AS n FROM assets WHERE status = 'معرّض'").n,
-    review: one("SELECT count(*) AS n FROM assets WHERE status = 'قيد الفحص'").n,
-    critical: one("SELECT count(*) AS n FROM assets WHERE criticality = 'حرج'").n,
+    healthy: one("SELECT count(*) AS n FROM assets WHERE status = 'ast:healthy'").n,
+    outdated: one("SELECT count(*) AS n FROM assets WHERE status = 'ast:outdated'").n,
+    exposed: one("SELECT count(*) AS n FROM assets WHERE status = 'ast:exposed'").n,
+    review: one("SELECT count(*) AS n FROM assets WHERE status = 'ast:review'").n,
+    critical: one("SELECT count(*) AS n FROM assets WHERE criticality = 'crit:critical'").n,
   };
 }
 export function assetKinds() {
-  return all(`SELECT kind, count(*) AS n, sum(CASE WHEN status <> 'سليم' THEN 1 ELSE 0 END) AS issues
+  return all(`SELECT kind, count(*) AS n, sum(CASE WHEN status <> 'ast:healthy' THEN 1 ELSE 0 END) AS issues
     FROM assets GROUP BY kind ORDER BY n DESC`);
 }
 export function topAssets(n = 6) {
-  return all("SELECT * FROM assets WHERE photo <> '' ORDER BY CASE criticality WHEN 'حرج' THEN 0 ELSE 1 END, id LIMIT ?", n);
+  return all("SELECT * FROM assets WHERE photo <> '' ORDER BY CASE criticality WHEN 'crit:critical' THEN 0 ELSE 1 END, id LIMIT ?", n);
 }
 
 export function checks({ kind = '', status = '', limit = 30 } = {}) {
@@ -69,9 +69,9 @@ export function checks({ kind = '', status = '', limit = 30 } = {}) {
 export function checkStats() {
   return {
     total: one('SELECT count(*) AS n FROM checks').n,
-    done: one("SELECT count(*) AS n FROM checks WHERE status = 'مكتمل'").n,
-    failed: one("SELECT count(*) AS n FROM checks WHERE status = 'فشل'").n,
-    running: one("SELECT count(*) AS n FROM checks WHERE status = 'قيد التشغيل'").n,
+    done: one("SELECT count(*) AS n FROM checks WHERE status = 'chk:done'").n,
+    failed: one("SELECT count(*) AS n FROM checks WHERE status = 'chk:failed'").n,
+    running: one("SELECT count(*) AS n FROM checks WHERE status = 'chk:running'").n,
     today: one("SELECT count(*) AS n FROM checks WHERE date(last_run) = date('now','localtime')").n,
   };
 }
@@ -83,23 +83,23 @@ export function findings({ severity = '', status = '', q = '', limit = 30 } = {}
   if (q) { w.push('(f.title LIKE ? OR f.ref LIKE ? OR s.name LIKE ?)'); a.push(`%${q}%`, `%${q}%`, `%${q}%`); }
   return all(`SELECT f.*, s.name AS asset, s.kind AS asset_kind, s.env FROM findings f JOIN assets s ON s.id = f.asset_id
     ${w.length ? 'WHERE ' + w.join(' AND ') : ''}
-    ORDER BY CASE f.severity WHEN 'حرج' THEN 0 WHEN 'مرتفع' THEN 1 WHEN 'متوسط' THEN 2 ELSE 3 END, f.discovered_at DESC LIMIT ?`, ...a, limit);
+    ORDER BY CASE f.severity WHEN 'sev:critical' THEN 0 WHEN 'sev:high' THEN 1 WHEN 'sev:medium' THEN 2 ELSE 3 END, f.discovered_at DESC LIMIT ?`, ...a, limit);
 }
 export function findingStats() {
   return {
     total: one('SELECT count(*) AS n FROM findings').n,
-    critical: one("SELECT count(*) AS n FROM findings WHERE severity = 'حرج'").n,
-    criticalOpen: one("SELECT count(*) AS n FROM findings WHERE severity = 'حرج' AND status <> 'تم الإصلاح'").n,
-    open: one("SELECT count(*) AS n FROM findings WHERE status = 'مفتوح'").n,
-    fixing: one("SELECT count(*) AS n FROM findings WHERE status = 'قيد المعالجة'").n,
-    fixed: one("SELECT count(*) AS n FROM findings WHERE status = 'تم الإصلاح'").n,
-    accepted: one("SELECT count(*) AS n FROM findings WHERE status = 'مقبول'").n,
+    critical: one("SELECT count(*) AS n FROM findings WHERE severity = 'sev:critical'").n,
+    criticalOpen: one("SELECT count(*) AS n FROM findings WHERE severity = 'sev:critical' AND status <> 'fst:fixed'").n,
+    open: one("SELECT count(*) AS n FROM findings WHERE status = 'fst:open'").n,
+    fixing: one("SELECT count(*) AS n FROM findings WHERE status = 'fst:fixing'").n,
+    fixed: one("SELECT count(*) AS n FROM findings WHERE status = 'fst:fixed'").n,
+    accepted: one("SELECT count(*) AS n FROM findings WHERE status = 'fst:accepted'").n,
   };
 }
 export function severityBreakdown() {
-  return all(`SELECT severity, count(*) AS n, sum(CASE WHEN status = 'تم الإصلاح' THEN 1 ELSE 0 END) AS fixed
+  return all(`SELECT severity, count(*) AS n, sum(CASE WHEN status = 'fst:fixed' THEN 1 ELSE 0 END) AS fixed
     FROM findings GROUP BY severity
-    ORDER BY CASE severity WHEN 'حرج' THEN 0 WHEN 'مرتفع' THEN 1 WHEN 'متوسط' THEN 2 ELSE 3 END`);
+    ORDER BY CASE severity WHEN 'sev:critical' THEN 0 WHEN 'sev:high' THEN 1 WHEN 'sev:medium' THEN 2 ELSE 3 END`);
 }
 
 export function remediation({ status = '', limit = 24 } = {}) {
@@ -110,9 +110,9 @@ export function remediation({ status = '', limit = 24 } = {}) {
 export function remediationStats() {
   return {
     total: one('SELECT count(*) AS n FROM remediation').n,
-    fixing: one("SELECT count(*) AS n FROM remediation WHERE status = 'قيد المعالجة'").n,
-    done: one("SELECT count(*) AS n FROM remediation WHERE status = 'تم الإصلاح'").n,
-    waiting: one("SELECT count(*) AS n FROM remediation WHERE status = 'بانتظار الموافقة'").n,
+    fixing: one("SELECT count(*) AS n FROM remediation WHERE status = 'rem:fixing'").n,
+    done: one("SELECT count(*) AS n FROM remediation WHERE status = 'rem:fixed'").n,
+    waiting: one("SELECT count(*) AS n FROM remediation WHERE status = 'rem:awaiting'").n,
     avg: one('SELECT round(avg(progress)) AS v FROM remediation').v,
   };
 }
@@ -122,8 +122,8 @@ export function reports() { return all('SELECT * FROM reports ORDER BY generated
 export function integrations() { return all('SELECT * FROM integrations ORDER BY events DESC'); }
 export function analysts() {
   return all(`SELECT a.*,
-      (SELECT count(*) FROM findings f WHERE f.owner = a.name AND f.status IN ('مفتوح','قيد المعالجة')) AS open,
-      (SELECT count(*) FROM findings f WHERE f.owner = a.name AND f.status = 'تم الإصلاح') AS fixed
+      (SELECT count(*) FROM findings f WHERE f.owner = a.name AND f.status IN ('fst:open','fst:fixing')) AS open,
+      (SELECT count(*) FROM findings f WHERE f.owner = a.name AND f.status = 'fst:fixed') AS fixed
     FROM analysts a ORDER BY open DESC`);
 }
 
@@ -132,10 +132,10 @@ export function analysts() {
 // than their security posture.
 export function activityFeed() {
   const busiest = one(`SELECT a.*,
-      (SELECT count(*) FROM findings f WHERE f.owner = a.name AND f.status IN ('مفتوح','قيد المعالجة')) AS open
+      (SELECT count(*) FROM findings f WHERE f.owner = a.name AND f.status IN ('fst:open','fst:fixing')) AS open
     FROM assets a ORDER BY open DESC, a.id LIMIT 1`);
-  const exposed = one(`SELECT * FROM assets WHERE status = 'معرّض' ORDER BY criticality = 'حرج' DESC, id LIMIT 1`);
-  const outdated = one(`SELECT * FROM assets WHERE status = 'تحديث مطلوب' ORDER BY criticality = 'حرج' DESC, id LIMIT 1`);
+  const exposed = one(`SELECT * FROM assets WHERE status = 'ast:exposed' ORDER BY criticality = 'crit:critical' DESC, id LIMIT 1`);
+  const outdated = one(`SELECT * FROM assets WHERE status = 'ast:outdated' ORDER BY criticality = 'crit:critical' DESC, id LIMIT 1`);
   const report = one('SELECT * FROM reports ORDER BY generated_at DESC LIMIT 1');
   const rows = [];
   // The code is the record's own ASCII identifier, so the row stays readable in
@@ -158,7 +158,7 @@ export function reportData() {
     kinds: assetKinds(),
     analysts: analysts(),
     monthly: all(`SELECT substr(discovered_at,1,7) AS m, count(*) AS found,
-        sum(CASE WHEN status = 'تم الإصلاح' THEN 1 ELSE 0 END) AS fixed
+        sum(CASE WHEN status = 'fst:fixed' THEN 1 ELSE 0 END) AS fixed
       FROM findings GROUP BY 1 ORDER BY 1 DESC LIMIT 6`),
   };
 }
@@ -168,12 +168,12 @@ export function brandSettings() { return all('SELECT * FROM settings ORDER BY ke
 export function analystPayload(analystId) {
   const me = one('SELECT * FROM analysts WHERE id = ?', analystId);
   const mine = all(`SELECT f.*, s.name AS asset FROM findings f JOIN assets s ON s.id = f.asset_id
-    WHERE f.owner = ? AND f.status IN ('مفتوح','قيد المعالجة')
-    ORDER BY CASE f.severity WHEN 'حرج' THEN 0 WHEN 'مرتفع' THEN 1 ELSE 2 END LIMIT 8`, me ? me.name : '');
+    WHERE f.owner = ? AND f.status IN ('fst:open','fst:fixing')
+    ORDER BY CASE f.severity WHEN 'sev:critical' THEN 0 WHEN 'sev:high' THEN 1 ELSE 2 END LIMIT 8`, me ? me.name : '');
   const stats = {
     open: mine.length,
-    critical: mine.filter((f) => f.severity === 'حرج').length,
-    fixed: one("SELECT count(*) AS n FROM findings WHERE owner = ? AND status = 'تم الإصلاح'", me ? me.name : '').n,
+    critical: mine.filter((f) => f.severity === 'sev:critical').length,
+    fixed: one("SELECT count(*) AS n FROM findings WHERE owner = ? AND status = 'fst:fixed'", me ? me.name : '').n,
     checks: one('SELECT count(*) AS n FROM checks WHERE date(last_run) = date(\'now\',\'localtime\')').n,
   };
   return { mine, stats, assets: topAssets(3) };
@@ -181,11 +181,11 @@ export function analystPayload(analystId) {
 
 export function clientPayload(analystId) {
   const me = one('SELECT * FROM analysts WHERE id = ?', analystId);
-  const mine = all(`SELECT * FROM assets WHERE owner = ? ORDER BY CASE status WHEN 'معرّض' THEN 0 WHEN 'تحديث مطلوب' THEN 1 ELSE 2 END LIMIT 8`, me ? me.name : '');
+  const mine = all(`SELECT * FROM assets WHERE owner = ? ORDER BY CASE status WHEN 'ast:exposed' THEN 0 WHEN 'ast:outdated' THEN 1 ELSE 2 END LIMIT 8`, me ? me.name : '');
   const stats = {
     assets: mine.length,
-    issues: mine.filter((a) => a.status !== 'سليم').length,
-    healthy: mine.filter((a) => a.status === 'سليم').length,
+    issues: mine.filter((a) => a.status !== 'ast:healthy').length,
+    healthy: mine.filter((a) => a.status === 'ast:healthy').length,
   };
   return { mine, stats, reports: reports().slice(0, 3) };
 }

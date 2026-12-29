@@ -1,3 +1,4 @@
+import { labelFor } from './codes.js';
 // One language layer for the whole app. Arabic is the source: templates stay as
 // they are and every response passes through localize(), which swaps known
 // Arabic text for English and flips the document to LTR.
@@ -287,10 +288,20 @@ function escAttr(value) {
 const EN_I = indexBoth(EN);
 const DATA_I = indexBoth(DATA_EN);
 
+// Codes are what the database holds; labels are what a person reads. This is
+// the one place a code becomes a word, for either language.
+function labelPass(html, lang) {
+  return html.replace(/>([^<>]+)</g, (match, text) => {
+    if (text.indexOf(':') < 0) return match;
+    const replaced = text.replace(/\b(?:sev|fst|ast|env|crit|chk|rem|risk|intg|an|rpt|lvl):[a-z_]+\b/g, (code) => labelFor(code, lang) || code);
+    return replaced === text ? match : match.replace(text, replaced);
+  });
+}
+
 export function localize(html, lang) {
   // One numeral system for the whole app, both languages: the counts come from
   // Intl('en-US'), so a seeded "٤٤٣" in Arabic next to them reads as two apps.
-  if (lang === 'ar') return latinDigits(html);
+  if (lang === 'ar') return labelPass(latinDigits(html), 'ar');
   let out = html.replace(/<html([^>]*)>/, (m, attrs) => `<html${attrs
     .replace(/lang="[^"]*"/, 'lang="en"')
     .replace(/dir="[^"]*"/, 'dir="ltr"')}>`);
@@ -308,5 +319,5 @@ export function localize(html, lang) {
   out = latinDigits(out);
 
   out = out.replace(/\u0000BLOCK(\d+)\u0000/g, (m, i) => blocks[Number(i)]);
-  return out;
+  return labelPass(out, 'en');
 }

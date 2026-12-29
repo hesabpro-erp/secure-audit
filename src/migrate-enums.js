@@ -1,11 +1,13 @@
 // One-time migration: enumerated columns that hold Arabic display labels are
-// rebuilt to hold codes, with a CHECK constraint naming the codes allowed.
+// rebuilt to hold codes, with a table-level CHECK naming the codes allowed.
 //
 // Rules this file keeps, because a half-migrated database is worse than an
 // unmigrated one:
-//   * one transaction per table, so a table is migrated completely or not at all
-//   * the rebuild is built from the table's own declared SQL, quoted identifiers
-//     and all, not from a hand-written copy of it
+//   * one transaction per table: a table is migrated completely or not at all
+//   * the rebuild keeps the table's own declared SQL and appends table-level
+//     CHECK constraints, so no column definition is ever re-parsed or re-typed
+//   * foreign keys are off for the rebuild and checked before the commit; any
+//     row from foreign_key_check aborts the table
 //   * a value that is neither a known label nor a known code stops that table
 //     and is reported; nothing is guessed
 import { DatabaseSync } from 'node:sqlite';
@@ -16,7 +18,7 @@ export const TARGETS = [
   { table: 'findings', columns: { severity: 'sev', status: 'fst' } },
   { table: 'checks', columns: { status: 'chk' } },
   { table: 'remediation', columns: { status: 'rem' } },
-  { table: 'risks', columns: { status: 'risk' } },
+  { table: 'risks', columns: { likelihood: 'lvl', impact: 'lvl', status: 'risk' } },
   { table: 'integrations', columns: { status: 'intg' } },
   { table: 'analysts', columns: { status: 'an' } },
   { table: 'reports', columns: { status: 'rpt' } },
@@ -29,8 +31,8 @@ function tableSql(db, table) {
   return row && row.sql;
 }
 
-function columnDefs(db, table) {
-  return db.prepare(`PRAGMA table_info(${q(table)})`).all();
+function columnNames(db, table) {
+  return db.prepare(`PRAGMA table_info(${q(table)})`).all().map((c) => c.name);
 }
 
 function inspect(db, table, column, group) {
@@ -40,17 +42,19 @@ function inspect(db, table, column, group) {
 }
 
 function rebuildSql(sql, table, columns) {
-  let out = sql;
-  for (const [column, group] of Object.entries(columns)) {
-    const allowed = codeList(group).map((c) => `'${c}'`).join(', ');
-    const pattern = new RegExp(`((?:"${column}"|\\b${column}\\b)\\s+TEXT\\b[^,]*)`);
-    out = out.replace(pattern, (m) => `${m} CHECK (${q(column)} IN (${allowed}))`);
-  }
-  return out.replace(new RegExp(`CREATE TABLE\\s+(IF NOT EXISTS\\s+)?(?:"${table}"|\\b${table}\\b)`, 'i'), `CREATE TABLE ${q(`${table}__new`)}`);
+  const close = sql.lastIndexOf(')');
+  if (close < 0) throw new Error('cannot read the declared SQL for ' + table);
+  const checks = Object.entries(columns)
+    .map(([column, group]) => `CHECK (${q(column)} IN (${codeList(group).map((c) => `'${c}'`).join(', ')}))`)
+    .join(', ');
+  const body = sql
+    .slice(0, close)
+    .replace(new RegExp(`CREATE TABLE\\s+(IF NOT EXISTS\\s+)?(?:"${table}"|\\b${table}\\b)`, 'i'), `CREATE TABLE ${q(`${table}__new`)}`);
+  return `${body}, ${checks})`;
 }
 
 function selectWithCodes(db, table, columns) {
-  const names = columnDefs(db, table).map((c) => c.name);
+  const names = columnNames(db, table);
   const exprs = names.map((name) => {
     const group = columns[name];
     if (!group) return q(name);
@@ -69,6 +73,11 @@ export function migrateEnums(db, { dryRun = false, log = console.log } = {}) {
   for (const { table, columns } of TARGETS) {
     const sql = tableSql(db, table);
     if (!sql) { report.push({ table, status: 'missing' }); continue; }
+
+    // already in the new shape: every target column carries a CHECK
+    const alreadyDone = Object.keys(columns).every((c) => new RegExp(`CHECK\\s*\\(\\s*"?${c}"?\\s+IN`).test(sql));
+    if (alreadyDone) { report.push({ table, status: 'already' }); continue; }
+
     const problems = [];
     for (const [column, group] of Object.entries(columns)) {
       const { unknown } = inspect(db, table, column, group);
@@ -76,25 +85,38 @@ export function migrateEnums(db, { dryRun = false, log = console.log } = {}) {
     }
     if (problems.length) { report.push({ table, status: 'skipped: unknown values', problems }); continue; }
 
-    const create = rebuildSql(sql, table, columns);
-    const insert = selectWithCodes(db, table, columns);
     const before = db.prepare(`SELECT count(*) AS n FROM ${q(table)}`).get().n;
     if (dryRun) { report.push({ table, status: 'would migrate', rows: before }); continue; }
 
+    db.exec('PRAGMA foreign_keys = OFF');
     db.exec('BEGIN');
     try {
       db.exec(`DROP TABLE IF EXISTS ${q(`${table}__new`)}`);
-      db.exec(create);
-      db.exec(insert);
+      db.exec(rebuildSql(sql, table, columns));
+      db.exec(selectWithCodes(db, table, columns));
+
       const after = db.prepare(`SELECT count(*) AS n FROM ${q(`${table}__new`)}`).get().n;
       if (after !== before) throw new Error(`row count changed ${before} -> ${after}`);
+
+      for (const [column, group] of Object.entries(columns)) {
+        const bad = db.prepare(`SELECT DISTINCT ${q(column)} AS v FROM ${q(`${table}__new`)}`).all()
+          .map((r) => r.v).filter((v) => v !== null && v !== '' && !codeList(group).includes(v));
+        if (bad.length) throw new Error(`${column} holds ${bad.join(', ')} after the rebuild`);
+      }
+
       db.exec(`DROP TABLE ${q(table)}`);
       db.exec(`ALTER TABLE ${q(`${table}__new`)} RENAME TO ${q(table)}`);
+
+      const fk = db.prepare('PRAGMA foreign_key_check').all();
+      if (fk.length) throw new Error(`foreign_key_check reported ${fk.length} row(s)`);
+
       db.exec('COMMIT');
       report.push({ table, status: 'migrated', rows: after });
     } catch (e) {
       db.exec('ROLLBACK');
       report.push({ table, status: 'failed, rolled back', error: String(e.message || e) });
+    } finally {
+      db.exec('PRAGMA foreign_keys = ON');
     }
   }
   for (const line of report) log(JSON.stringify(line));

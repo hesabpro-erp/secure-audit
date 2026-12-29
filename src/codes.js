@@ -14,7 +14,7 @@ export const CODES = {
     open: { ar: 'مفتوح', en: 'Open' },
     fixing: { ar: 'قيد المعالجة', en: 'In progress' },
     fixed: { ar: 'تم الإصلاح', en: 'Fixed' },
-    accepted: { ar: 'مقبول', en: 'Risk accepted' },
+    accepted: { ar: 'مقبول', en: 'Accepted' },
   },
   ast: {
     healthy: { ar: 'سليم', en: 'Healthy' },
@@ -24,7 +24,7 @@ export const CODES = {
   },
   env: {
     prod: { ar: 'إنتاج', en: 'Production' },
-    test: { ar: 'اختبار', en: 'Test' },
+    test: { ar: 'اختبار', en: 'Staging' },
     dev: { ar: 'تطوير', en: 'Development' },
   },
   crit: {
@@ -50,11 +50,16 @@ export const CODES = {
   },
   intg: {
     connected: { ar: 'متصل', en: 'Connected' },
-    needs_auth: { ar: 'يحتاج إذن', en: 'Needs authorisation' },
+    needs_auth: { ar: 'يحتاج إذن', en: 'Needs permission' },
   },
   an: {
     available: { ar: 'متاح', en: 'Available' },
     leave: { ar: 'في إجازة', en: 'On leave' },
+  },
+  lvl: {
+    low: { ar: 'منخفض', en: 'Low' },
+    medium: { ar: 'متوسط', en: 'Medium' },
+    high: { ar: 'مرتفع', en: 'High' },
   },
   rpt: {
     ready: { ar: 'جاهز', en: 'Ready' },

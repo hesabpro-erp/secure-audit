@@ -1,9 +1,9 @@
 import { esc, icon, adminShell } from './layout.js';
 import { num, pct, arShortDate, arDay } from '../format.js';
 
-const SEV = { 'حرج': 'red', 'مرتفع': 'amber', 'متوسط': 'navy', 'منخفض': 'grey' };
-const AST = { 'سليم': 'green', 'تحديث مطلوب': 'amber', 'معرّض': 'red', 'قيد الفحص': 'navy' };
-const FST = { 'مفتوح': 'red', 'قيد المعالجة': 'amber', 'تم الإصلاح': 'green', 'مقبول': 'grey' };
+const SEV = { 'sev:critical': 'red', 'sev:high': 'amber', 'sev:medium': 'navy', 'sev:low': 'grey' };
+const AST = { 'ast:healthy': 'green', 'ast:outdated': 'amber', 'ast:exposed': 'red', 'ast:review': 'navy' };
+const FST = { 'fst:open': 'red', 'fst:fixing': 'amber', 'fst:fixed': 'green', 'fst:accepted': 'grey' };
 const chip = (t, k) => `<span class="chip ${k || ''}">${esc(t)}</span>`;
 const sevChip = (s) => chip(s, SEV[s] || 'grey');
 const astChip = (s) => chip(s, AST[s] || 'grey');
@@ -53,7 +53,7 @@ export function dashboardPage({ user, kpis, series, fstats, astats, activity, fi
       ${activity.map((r) => `<div class="activity-row">
         <img class="thumb" src="/img/${esc(r.photo)}" alt="${esc(r.title)}" />
         <div class="grow"><div class="name">${esc(r.title)}</div><div class="meta">${esc(r.sub)}</div></div>
-        ${chip(r.meta, r.meta === 'تحديث مطلوب' || r.meta === 'معرّض' ? 'amber' : r.meta === 'جاهز' || r.meta === 'سليم' || r.meta === 'سليمة' ? 'green' : 'navy')}
+        ${chip(r.meta, r.meta === 'ast:outdated' || r.meta === 'ast:exposed' ? 'amber' : r.meta === 'rpt:ready' || r.meta === 'ast:healthy' ? 'green' : 'navy')}
         <a class="btn btn-sm btn-outline" href="${esc(r.href)}">عرض</a>
       </div>`).join('')}
     </section>
@@ -160,7 +160,7 @@ export function checksPage({ user, rows, stats, opts, filters }) {
   <div class="card"><div class="card-body">
     <form class="filter-bar" method="get" action="/app/checks">
       <select name="kind"><option value="">كل أنواع الفحص</option>${opts.kinds.map((k) => `<option${filters.kind === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
-      <select name="status"><option value="">كل الحالات</option>${['مكتمل', 'قيد التشغيل', 'فشل'].map((k) => `<option${filters.status === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
+      <select name="status"><option value="">كل الحالات</option>${['chk:done', 'chk:running', 'chk:failed'].map((k) => `<option${filters.status === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
       <button class="btn" type="submit">تصفية</button>
       <a class="btn btn-outline" href="/app/checks">إعادة ضبط</a>
     </form>
@@ -177,7 +177,7 @@ export function checksPage({ user, rows, stats, opts, filters }) {
         <td class="cell-muted">${arShortDate(c.last_run)}</td>
         <td>${num(c.duration_min)} د</td>
         <td>${num(c.findings)}</td>
-        <td>${chip(c.status, c.status === 'مكتمل' ? 'green' : c.status === 'فشل' ? 'red' : 'navy')}</td>
+        <td>${chip(c.status, c.status === 'chk:done' ? 'green' : c.status === 'chk:failed' ? 'red' : 'navy')}</td>
       </tr>`).join('')}</tbody>
     </table></div>
   </section>`;
@@ -256,7 +256,7 @@ export function remediationPage({ user, rows, stats, opts, filters }) {
         <td class="cell-muted">${esc(r.owner)}</td>
         <td class="cell-muted">${arShortDate(r.due_day)}</td>
         <td><div style="display:flex;align-items:center;gap:8px"><div class="progress" style="width:70px"><i style="width:${r.progress}%"></i></div><span class="cell-strong">${r.progress}%</span></div></td>
-        <td>${chip(r.status, r.status === 'تم الإصلاح' ? 'green' : r.status === 'بانتظار الموافقة' ? 'grey' : 'amber')}</td>
+        <td>${chip(r.status, r.status === 'rem:fixed' ? 'green' : r.status === 'rem:awaiting' ? 'grey' : 'amber')}</td>
       </tr>`).join('')}</tbody>
     </table></div>
   </section>`;
@@ -267,7 +267,7 @@ export function riskPage({ user, rows }) {
   const content = `
   <div class="kpi-grid three">
     ${kpi('مخاطر مسجلة', num(rows.length), 'مرتبة بالدرجة')}
-    ${kpi('مفتوحة', num(rows.filter((r) => r.status === 'مفتوح').length), 'تحتاج خطة')}
+    ${kpi('مفتوحة', num(rows.filter((r) => r.status === 'risk:open').length), 'تحتاج خطة')}
     ${kpi('أعلى درجة', num(Math.max(...rows.map((r) => r.score))), 'احتمال × أثر')}
   </div>
   <section class="card">
@@ -277,11 +277,11 @@ export function riskPage({ user, rows }) {
       <tbody>${rows.map((r) => `<tr>
         <td class="cell-muted">${esc(r.ref)}</td>
         <td class="cell-strong">${esc(r.title)}</td>
-        <td>${chip(r.likelihood, r.likelihood === 'مرتفع' ? 'red' : r.likelihood === 'متوسط' ? 'amber' : 'grey')}</td>
-        <td>${chip(r.impact, r.impact === 'مرتفع' ? 'red' : r.impact === 'متوسط' ? 'amber' : 'grey')}</td>
+        <td>${chip(r.likelihood, r.likelihood === 'lvl:high' ? 'red' : r.likelihood === 'lvl:medium' ? 'amber' : 'grey')}</td>
+        <td>${chip(r.impact, r.impact === 'lvl:high' ? 'red' : r.impact === 'lvl:medium' ? 'amber' : 'grey')}</td>
         <td class="cell-strong">${num(r.score)}</td>
         <td class="cell-muted">${esc(r.owner)}</td>
-        <td>${chip(r.status, r.status === 'مغلق' ? 'green' : r.status === 'قيد المعالجة' ? 'amber' : 'red')}</td>
+        <td>${chip(r.status, r.status === 'risk:closed' ? 'green' : r.status === 'risk:fixing' ? 'amber' : 'red')}</td>
       </tr>`).join('')}</tbody>
     </table></div>
   </section>`;
@@ -291,14 +291,14 @@ export function riskPage({ user, rows }) {
 export function reportsPage({ user, rows, data }) {
   const content = `
   <div class="kpi-grid">
-    ${kpi('تقارير جاهزة', num(rows.filter((r) => r.status === 'جاهز').length), 'قابلة للتصدير')}
+    ${kpi('تقارير جاهزة', num(rows.filter((r) => r.status === 'rpt:ready').length), 'قابلة للتصدير')}
     ${kpi('أصول مغطاة', num(data.kpis.assets), pct(94) + ' تغطية الفحص')}
     ${kpi('ثغرات الشهر', num(rows[0].findings), rows[0].period)}
     ${kpi('نسبة الإصلاح', pct(data.kpis.fixed_pct), `${num(data.kpis.fixed)} ثغرة مُصلحة`, 'up')}
   </div>
   <div class="grid-2">
     ${rows.slice(0, 4).map((r) => `<section class="card">
-      <div class="card-head"><h3>${esc(r.title)}</h3>${chip(r.status, r.status === 'جاهز' ? 'green' : 'navy')}</div>
+      <div class="card-head"><h3>${esc(r.title)}</h3>${chip(r.status, r.status === 'rpt:ready' ? 'green' : 'navy')}</div>
       <div class="doc-card-lg" style="border:0;box-shadow:none">
         <div class="doc-photo"><img src="/img/${esc(r.photo)}" alt="${esc(r.title)}" /></div>
         <div class="doc-body">
@@ -324,13 +324,13 @@ export function reportsPage({ user, rows, data }) {
 export function integrationsPage({ user, rows }) {
   const content = `
   <div class="kpi-grid three">
-    ${kpi('تكاملات متصلة', num(rows.filter((r) => r.status === 'متصل').length), `من ${num(rows.length)}`)}
+    ${kpi('تكاملات متصلة', num(rows.filter((r) => r.status === 'intg:connected').length), `من ${num(rows.length)}`)}
     ${kpi('أحداث مستلمة', num(rows.reduce((a, r) => a + r.events, 0)), 'آخر ٣٠ يومًا')}
-    ${kpi('تحتاج إذن', num(rows.filter((r) => r.status !== 'متصل').length), 'صلاحية ناقصة')}
+    ${kpi('تحتاج إذن', num(rows.filter((r) => r.status !== 'intg:connected').length), 'صلاحية ناقصة')}
   </div>
   <div class="grid-2">
     ${rows.map((r) => `<section class="card">
-      <div class="card-head"><h3>${esc(r.name)}</h3>${chip(r.status, r.status === 'متصل' ? 'green' : 'amber')}</div>
+      <div class="card-head"><h3>${esc(r.name)}</h3>${chip(r.status, r.status === 'intg:connected' ? 'green' : 'amber')}</div>
       <div class="card-body">
         <div class="stat-line"><span>النوع</span><b>${esc(r.kind)}</b></div>
         <div class="stat-line"><span>آخر مزامنة</span><b>${arDay(r.last_sync)} ${arShortDate(r.last_sync)}</b></div>
@@ -344,7 +344,7 @@ export function integrationsPage({ user, rows }) {
 export function teamPage({ user, rows }) {
   const content = `
   <div class="kpi-grid">
-    ${kpi('فريق الأمن', num(rows.length), `${num(rows.filter((r) => r.status === 'متاح').length)} متاح الآن`)}
+    ${kpi('فريق الأمن', num(rows.length), `${num(rows.filter((r) => r.status === 'an:available').length)} متاح الآن`)}
     ${kpi('ثغرات مفتوحة', num(rows.reduce((a, r) => a + r.open, 0)), 'موزعة على الفريق')}
     ${kpi('ثغرات مُصلحة', num(rows.reduce((a, r) => a + r.fixed, 0)), 'إجمالي')}
     ${kpi('أعلى حمل', num(Math.max(...rows.map((r) => r.open))), 'ثغرة على محلل واحد')}

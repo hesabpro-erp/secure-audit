@@ -22,8 +22,8 @@ export function confirmPage({ user, heading, message, action, hidden = {}, cance
 
 export function findingFormPage({ user, assets, values = {}, error = '' }) {
   const v = (k, d = '') => esc(values[k] ?? d);
-  const sevs = ['حرج', 'مرتفع', 'متوسط', 'منخفض'];
-  const stats = ['مفتوح', 'قيد المعالجة', 'تم الإصلاح', 'مقبول'];
+  const sevs = ['sev:critical', 'sev:high', 'sev:medium', 'sev:low'];
+  const stats = ['fst:open', 'fst:fixing', 'fst:fixed', 'fst:accepted'];
   const content = `
   <div class="card">
     <div class="card-head"><h3>ثغرة جديدة</h3><a class="muted" href="/app/findings">رجوع للقائمة</a></div>
@@ -37,7 +37,7 @@ export function findingFormPage({ user, assets, values = {}, error = '' }) {
         <label class="field"><span>الخطورة</span><select name="severity">${sevs.map((s) => `<option${values.severity === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
         <label class="field"><span>الحالة</span><select name="status">${stats.map((s) => `<option${values.status === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
         <label class="field"><span>CVSS</span><input name="cvss" type="number" step="0.1" min="0" max="10" value="${v('cvss', '5.0')}" /></label>
-        <label class="field full"><span>CVE (اتركه فارغًا لو مفيش)</span><input name="cve" value="${v('cve')}" placeholder="CVE-2025-0000" /></label>
+        <label class="field full"><span>CVE (اتركه فارغًا لو مفيش)</span><input name="cve" value="${v('cve')}" placeholder="CVE-YYYY-NNNN" /></label>
         <button class="btn btn-cta" type="submit">إضافة الثغرة</button>
       </form>
     </div>

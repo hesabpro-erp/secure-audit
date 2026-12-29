@@ -2,7 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { one, all, run, isSeeded, setSetting } from './src/db.js';
+import { db, one, all, run, isSeeded, setSetting } from './src/db.js';
 import { seedDatabase } from './src/seed.js';
 import { verifyPassword, signSession, readSession, hashPassword } from './src/auth.js';
 import { resolveLang, setLang, getLang, localize, LANG_COOKIE, LANGS } from './src/i18n.js';
@@ -19,6 +19,20 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 const PORT = Number(process.env.PORT || 3000);
 
 if (!isSeeded()) { seedDatabase(); console.log('seeded the database'); }
+
+// Boot migration: enumerated columns used to hold Arabic display labels. They
+// hold codes now; this converts a database that predates the change, one
+// transaction per table, and reports anything it does not recognise.
+try {
+  const { migrateEnums } = await import('./src/migrate-enums.js');
+  const report = migrateEnums(db, { log: () => {} });
+  const done = report.filter((r) => r.status === 'migrated');
+  const skipped = report.filter((r) => r.status !== 'migrated' && r.status !== 'already');
+  if (done.length) console.log(`enum codes: migrated ${done.map((r) => r.table).join(', ')}`);
+  if (skipped.length) console.log('enum codes: needs attention', JSON.stringify(skipped));
+} catch (e) {
+  console.error(e);
+}
 
 // Boot migration: earlier builds wrote a "demo data for display" line into
 // settings. A fresh install no longer seeds it; an existing database is
@@ -179,7 +193,7 @@ const server = http.createServer(async (req, res) => {
       if (pathname === '/app') {
         sendHtml(res, admin.dashboardPage({
           user, kpis: q.kpis(), series: q.dailySeries(14), fstats: q.findingStats(), astats: q.assetStats(),
-          activity: q.activityFeed(), findings: q.findings({ severity: 'حرج', status: 'مفتوح', limit: 5 }), flash: msg,
+          activity: q.activityFeed(), findings: q.findings({ severity: 'sev:critical', status: 'fst:open', limit: 5 }), flash: msg,
         }));
         return;
       }
@@ -187,7 +201,7 @@ const server = http.createServer(async (req, res) => {
         const filters = { q: url.searchParams.get('q') || '', kind: url.searchParams.get('kind') || '', env: url.searchParams.get('env') || '', status: url.searchParams.get('status') || '' };
         sendHtml(res, admin.assetsPage({
           user, rows: q.assets({ ...filters, limit: 40 }), stats: q.assetStats(), kinds: q.assetKinds(),
-          opts: { kinds: q.assetKinds().map((k) => k.kind), envs: ['إنتاج', 'اختبار', 'تطوير'], statuses: ['سليم', 'تحديث مطلوب', 'معرّض', 'قيد الفحص'] },
+          opts: { kinds: q.assetKinds().map((k) => k.kind), envs: ['env:prod', 'env:test', 'env:dev'], statuses: ['ast:healthy', 'ast:outdated', 'ast:exposed', 'ast:review'] },
           filters,
         }));
         return;
@@ -308,13 +322,13 @@ const server = http.createServer(async (req, res) => {
         const filters = { q: url.searchParams.get('q') || '', severity: url.searchParams.get('severity') || '', status: url.searchParams.get('status') || '' };
         sendHtml(res, admin.findingsPage({
           user, rows: q.findings({ ...filters, limit: 30 }), stats: q.findingStats(), sev: q.severityBreakdown(),
-          opts: { severities: ['حرج', 'مرتفع', 'متوسط', 'منخفض'], statuses: ['مفتوح', 'قيد المعالجة', 'تم الإصلاح', 'مقبول'] }, filters,
+          opts: { severities: ['sev:critical', 'sev:high', 'sev:medium', 'sev:low'], statuses: ['fst:open', 'fst:fixing', 'fst:fixed', 'fst:accepted'] }, filters,
         }));
         return;
       }
       if (pathname === '/app/remediation') {
         const filters = { status: url.searchParams.get('status') || '' };
-        sendHtml(res, admin.remediationPage({ user, rows: q.remediation({ ...filters }), stats: q.remediationStats(), opts: { statuses: ['قيد المعالجة', 'بانتظار الموافقة', 'تم الإصلاح'] }, filters }));
+        sendHtml(res, admin.remediationPage({ user, rows: q.remediation({ ...filters }), stats: q.remediationStats(), opts: { statuses: ['rem:fixing', 'rem:awaiting', 'rem:fixed'] }, filters }));
         return;
       }
       if (pathname === '/app/risk') { sendHtml(res, admin.riskPage({ user, rows: q.risks() })); return; }
@@ -347,7 +361,7 @@ const server = http.createServer(async (req, res) => {
           redirect(res, '/m/agent?msg=' + encodeURIComponent('الثغرة دي مش على قائمتك'));
           return;
         }
-        q.setFindingStatus(id, String(b.get('status') || 'قيد المعالجة'));
+        q.setFindingStatus(id, String(b.get('status') || 'fst:fixing'));
         redirect(res, '/m/agent?msg=' + encodeURIComponent('تم تحديث حالة الثغرة'));
         return;
       }

@@ -1,8 +1,8 @@
 import { esc, icon, doc, BRAND, lockup } from './layout.js';
 import { num, pct, arShortDate } from '../format.js';
 
-const SEV = { 'حرج': 'red', 'مرتفع': 'amber', 'متوسط': 'navy', 'منخفض': 'grey' };
-const AST = { 'سليم': 'green', 'تحديث مطلوب': 'amber', 'معرّض': 'red', 'قيد الفحص': 'navy' };
+const SEV = { 'sev:critical': 'red', 'sev:high': 'amber', 'sev:medium': 'navy', 'sev:low': 'grey' };
+const AST = { 'ast:healthy': 'green', 'ast:outdated': 'amber', 'ast:exposed': 'red', 'ast:review': 'navy' };
 
 export function analystApp({ user, mine, stats, assets, flash }) {
   const body = `<div class="mobile-stage"><div class="device"><div class="device-screen">
@@ -24,10 +24,10 @@ export function analystApp({ user, mine, stats, assets, flash }) {
       <span class="chip ${SEV[f.severity] || 'grey'}">${esc(f.severity)}</span>
       <form class="m-inline" method="post" action="/m/agent/finding/${f.id}">
         <select name="status" aria-label="حالة الثغرة">
-          <option${f.status === 'مفتوح' ? ' selected' : ''}>مفتوح</option>
-          <option${f.status === 'قيد المعالجة' ? ' selected' : ''}>قيد المعالجة</option>
-          <option${f.status === 'تم الإصلاح' ? ' selected' : ''}>تم الإصلاح</option>
-          <option${f.status === 'مقبول' ? ' selected' : ''}>مقبول</option>
+          <option value="fst:open"${f.status === 'fst:open' ? ' selected' : ''}>مفتوح</option>
+          <option value="fst:fixing"${f.status === 'fst:fixing' ? ' selected' : ''}>قيد المعالجة</option>
+          <option value="fst:fixed"${f.status === 'fst:fixed' ? ' selected' : ''}>تم الإصلاح</option>
+          <option value="fst:accepted"${f.status === 'fst:accepted' ? ' selected' : ''}>مقبول</option>
         </select>
         <button class="m-btn-sm" type="submit">حفظ</button>
       </form>
