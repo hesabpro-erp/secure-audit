@@ -11,11 +11,14 @@ const fstChip = (s) => chip(s, FST[s] || 'grey');
 
 const kpi = (l, v, h, cls = '') => `<div class="kpi"><div class="l">${esc(l)}</div><div class="v">${v}</div><div class="hint ${cls}">${esc(h)}</div></div>`;
 
-function bars(series, alt) {
+function bars(series) {
   const max = Math.max(...series.map((d) => d.checks), 1);
-  return `<div class="chart">${series.map((d, i) => `<div class="col" title="${d.checks}">
-    <div class="bar${alt && i % 2 ? ' bar-alt' : ''}" style="height:${Math.max(6, Math.round((d.checks / max) * 100))}%"></div>
-    <div class="cap">${arShortDate(d.day)}</div></div>`).join('')}</div>`;
+  // One series, one colour, three marks: first, middle and last point of the series.
+  const marks = new Set([0, Math.floor(series.length / 2), series.length - 1]);
+  return `<div class="chart">${series.map((d, i) => `<div class="col" title="${esc(arShortDate(d.day))} · ${d.checks}">
+    <div class="bar" style="height:${Math.max(6, Math.round((d.checks / max) * 100))}%"></div>
+    <div class="cap">${marks.has(i) ? esc(arShortDate(d.day)) : ''}</div></div>`).join('')}</div>
+  <div class="mini-legend"><span class="sw"></span>فحوصات منفذة يوميًا</div>`;
 }
 
 export function dashboardPage({ user, kpis, series, fstats, astats, activity, findings, flash }) {

@@ -391,3 +391,15 @@ table.data tbody tr:hover { background: #fbfbff; }
 .chip { background: #f0fdf4; color: #15803d; border-color: #dcfce7; }
 .chip.navy { background: #eef1f6; color: #111a2b; border-color: #dde3ec; }
 .icon-btn .dot { background: #16a34a; }
+
+/* Chart axis and legend: three marks only, one swatch naming the series. */
+.mini-axis { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+.mini-axis span { white-space: nowrap; }
+.mini-legend { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+.mini-legend .sw { width: 11px; height: 11px; border-radius: 3px; background: var(--navy-700); flex: none; }
+
+/* A warning state must not wear the pass colour. */
+.phone-row.warn span { color: #92400e; background: #fef3c7; border-color: #fde68a; }
+
+/* References and CVE ids stay on one line. */
+td.cell-muted, td .ref { white-space: nowrap; }

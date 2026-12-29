@@ -1,5 +1,5 @@
 import { esc, icon, publicNav, publicFooter, doc, BRAND } from './layout.js';
-import { num, pct } from '../format.js';
+import { num, pct, arShortDate } from '../format.js';
 
 const CARDS = [
   { title: 'خادم الويب', sub: 'تحديث مطلوب', photo: 'cat-web.jpg', meta: '٤١ أصلًا يحتاج تحديثًا' },
@@ -10,7 +10,11 @@ const CARDS = [
 
 export function landingPage({ kpis, series, reports, team, kinds, lang = 'ar', path = '/' }) {
   const max = Math.max(...series.map((d) => d.checks), 1);
-  const bars = series.map((d, i) => `<span class="${i % 2 ? 'alt' : ''}" style="height:${Math.max(10, Math.round((d.checks / max) * 100))}%" title="${d.checks}"></span>`).join('');
+  // One series, one colour. Three marks only: first, middle and last point, in the
+  // same format the tooltip uses; every other bar is unlabelled.
+  const bars = series.map((d) => `<span style="height:${Math.max(10, Math.round((d.checks / max) * 100))}%" title="${esc(arShortDate(d.day))} · ${d.checks}"></span>`).join('');
+  const axis = `<div class="mini-axis"><span>${esc(arShortDate(series[0].day))}</span><span>${esc(arShortDate(series[Math.floor(series.length / 2)].day))}</span><span>${esc(arShortDate(series[series.length - 1].day))}</span></div>
+    <div class="mini-legend"><span class="sw"></span>فحوصات منفذة يوميًا</div>`;
 
   const body = `${publicNav({ active: 'الرئيسية', lang, path })}
 <section class="hero">
@@ -31,12 +35,13 @@ export function landingPage({ kpis, series, reports, team, kinds, lang = 'ar', p
           <div class="mini-kpi"><div class="v">${pct(kpis.fixed_pct)}</div><div class="l">تم إصلاحه</div></div>
         </div>
         <div class="aq-bars">${bars}</div>
+        ${axis}
       </div>
       <div class="phone-mock">
         <div class="phone-screen">
           <div class="phone-head">حالة الأمان</div>
           <div class="phone-rows">
-            <div class="phone-row">خادم الويب <span>تحديث مطلوب</span></div>
+            <div class="phone-row warn">خادم الويب <span>تحديث مطلوب</span></div>
             <div class="phone-row">قاعدة البيانات <span>سليمة</span></div>
             <div class="phone-row">الجدار الناري <span>سليم</span></div>
             <div class="phone-row">تقرير الشهر <span>جاهز</span></div>
