@@ -125,7 +125,7 @@ export const DATA_EN = {
   'مرتبطة بثغرة مفتوحة': 'Linked to an open finding',
   'تحتاج متابعة': 'Needs follow-up',
   'تحتاج تحديثًا': 'Needs updating',
-  'تحتاج خطة': 'Needs a plan',
+  'تحتاج خطة': 'Needs a remediation plan',
   'تحتاج إذن': 'Needs permission',
   'تحتاج إعادة تشغيل': 'Needs a restart',
   'على كل الأصول': 'On every asset',

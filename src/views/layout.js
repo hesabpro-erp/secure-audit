@@ -90,7 +90,12 @@ export function publicNav({ active = '', lang = getLang(), path = '/' } = {}) {
 </header>`;
 }
 
-export function publicFooter({ lang = getLang(), path = '/' } = {}) {
+function footerNote() {
+  const value = String(getSetting('footer_note', '') || '').trim();
+  return /بيانات تجريبية|demo data/i.test(value) ? '' : value;
+}
+
+export function publicFooter({ t, lang }) {
   return `<footer class="footer">
   <div class="footer-inner">
     <div>
@@ -101,7 +106,7 @@ export function publicFooter({ lang = getLang(), path = '/' } = {}) {
     <div><h4>التواصل</h4><ul><li><span dir="ltr">${esc(getSetting('support_email', 'support@hisn.app'))}</span></li><li><span dir="ltr">${esc(getSetting('support_phone', '0100 774 2211'))}</span></li><li>${esc(getSetting('scan_window', '١٢ ص — ٥ ص'))}</li></ul></div>
     <div><h4>الثقة</h4><ul><li>سياسة الأمان</li><li>اتفاقية الخدمة</li><li>الإبلاغ عن ثغرة</li></ul></div>
   </div>
-  <div class="note">${esc(getSetting('footer_note', 'بيانات تجريبية للعرض.'))} · © 2026 ${BRAND}</div>
+  <div class="note">${footerNote() ? esc(footerNote()) + ' · ' : ''}© 2026 ${BRAND}</div>
 </footer>`;
 }
 

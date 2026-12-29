@@ -1,4 +1,4 @@
-import { esc, icon, doc, BRAND } from './layout.js';
+import { esc, icon, doc, BRAND, lockup } from './layout.js';
 import { num, pct, arShortDate } from '../format.js';
 
 const SEV = { 'حرج': 'red', 'مرتفع': 'amber', 'متوسط': 'navy', 'منخفض': 'grey' };
@@ -7,6 +7,7 @@ const AST = { 'سليم': 'green', 'تحديث مطلوب': 'amber', 'معرّض
 export function analystApp({ user, mine, stats, assets, flash }) {
   const body = `<div class="mobile-stage"><div class="device"><div class="device-screen">
   <div class="m-head">
+    <div class="m-brand">${lockup(17)}</div>
     <div class="t">ثغراتي</div>
     <div class="s">${esc(user.name)} · ${esc(user.job_title)}</div>
   </div>
@@ -50,6 +51,7 @@ export function analystApp({ user, mine, stats, assets, flash }) {
 export function ownerApp({ user, mine, stats, reports, requests = [], flash }) {
   const body = `<div class="mobile-stage"><div class="device"><div class="device-screen">
   <div class="m-head">
+    <div class="m-brand">${lockup(17)}</div>
     <div class="t">أصولي</div>
     <div class="s">${esc(user.name)} · ${esc(user.job_title)}</div>
   </div>

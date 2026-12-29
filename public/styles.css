@@ -276,6 +276,7 @@ table.data tbody tr:hover { background: #fbfbff; }
 .device { width: 100%; max-width: 400px; background: #fff; border-radius: 22px; overflow: hidden; box-shadow: 0 20px 50px -26px rgba(19,26,51,.5); }
 .device-screen { min-height: 640px; display: flex; flex-direction: column; }
 .m-head { background: var(--navy-700); color: #fff; padding: 16px 18px 14px; }
+.m-head .m-brand { display: flex; align-items: center; margin-bottom: 8px; color: rgba(255,255,255,.9); }
 .m-head .t { font-size: 16px; font-weight: 800; }
 .m-head .s { font-size: 12px; color: rgba(255,255,255,.78); margin-top: 2px; }
 .m-body { padding: 14px; display: flex; flex-direction: column; gap: 11px; flex: 1; }

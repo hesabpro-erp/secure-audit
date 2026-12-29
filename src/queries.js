@@ -127,17 +127,27 @@ export function analysts() {
     FROM analysts a ORDER BY open DESC`);
 }
 
+// Every row is one of the customer's own records, named. The old feed opened
+// with "the database · healthy", which read like our monitoring screen rather
+// than their security posture.
 export function activityFeed() {
-  const pickOne = (kind, prefer) => one(`SELECT * FROM assets WHERE kind = ? ORDER BY (status = ?) DESC, id LIMIT 1`, kind, prefer);
-  const web = pickOne('خادم ويب', 'تحديث مطلوب');
-  const db = pickOne('قاعدة بيانات', 'سليم');
-  const fw = pickOne('جدار ناري', 'سليم');
+  const busiest = one(`SELECT a.*,
+      (SELECT count(*) FROM findings f WHERE f.owner = a.name AND f.status IN ('مفتوح','قيد المعالجة')) AS open
+    FROM assets a ORDER BY open DESC, a.id LIMIT 1`);
+  const exposed = one(`SELECT * FROM assets WHERE status = 'معرّض' ORDER BY criticality = 'حرج' DESC, id LIMIT 1`);
+  const outdated = one(`SELECT * FROM assets WHERE status = 'تحديث مطلوب' ORDER BY criticality = 'حرج' DESC, id LIMIT 1`);
   const report = one('SELECT * FROM reports ORDER BY generated_at DESC LIMIT 1');
   const rows = [];
-  if (web) rows.push({ title: 'خادم الويب', sub: web.name, meta: web.status, photo: 'cat-web.jpg', href: '/app/assets?kind=' + encodeURIComponent('خادم ويب') });
-  if (db) rows.push({ title: 'قاعدة البيانات', sub: db.name, meta: db.status === 'سليم' ? 'سليمة' : db.status, photo: 'cat-db.jpg', href: '/app/assets?kind=' + encodeURIComponent('قاعدة بيانات') });
-  if (fw) rows.push({ title: 'الجدار الناري', sub: fw.name, meta: fw.status, photo: 'cat-fw.jpg', href: '/app/assets?kind=' + encodeURIComponent('جدار ناري') });
-  if (report) rows.push({ title: 'تقرير الشهر', sub: report.period, meta: report.status, photo: 'cat-report.jpg', href: '/app/reports' });
+  // The code is the record's own ASCII identifier, so the row stays readable in
+  // both languages; the name is data and only exists in the seed's language.
+  const assetRow = (a, sub) => ({ title: a.code, sub, meta: a.status, photo: a.photo || 'cat-web.jpg', href: '/app/assets?kind=' + encodeURIComponent(a.kind) });
+  if (busiest && busiest.open > 0) {
+    const sub = busiest.open === 1 ? 'ثغرة واحدة مفتوحة' : `${busiest.open} ثغرة مفتوحة`;
+    rows.push(assetRow(busiest, `${busiest.kind} · ${sub}`));
+  }
+  if (exposed && (!busiest || exposed.id !== busiest.id)) rows.push(assetRow(exposed, exposed.kind));
+  if (outdated && (!busiest || outdated.id !== busiest.id) && (!exposed || outdated.id !== exposed.id)) rows.push(assetRow(outdated, outdated.kind));
+  if (report) rows.push({ title: report.ref, sub: 'تقرير شهري', meta: report.status, photo: 'cat-report.jpg', href: '/app/reports' });
   return rows;
 }
 

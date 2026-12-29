@@ -44,7 +44,6 @@ export const EN = {
   'سياسة الأمان': 'Security policy',
   'اتفاقية الخدمة': 'Terms of service',
   'الإبلاغ عن ثغرة': 'Report a vulnerability',
-  'بيانات تجريبية للعرض.': 'Demo data for display.',
   'منصة فحص أمني عربية': 'An Arabic security scanning platform',
   'التنبيهات': 'Notifications',
 
@@ -80,6 +79,7 @@ export const EN = {
   'أصولك في مكان واحد': 'Your assets in one place',
   'توزيع الأصول': 'Asset mix',
   'تقارير جاهزة للإدارة': 'Reports ready for management',
+  'تقرير شهري': 'Monthly report',
   'تقرير شهري بتغطية الفحص والثغرات المفتوحة والمغلقة.': 'A monthly report with scan coverage and open and closed findings.',
   'حسب النوع، وكم أصلًا في كل نوع يحتاج انتباهًا.': 'By kind, and how many assets of each kind need attention.',
   'فريق الأمن': 'Security team',
@@ -214,12 +214,15 @@ const PATTERNS = [
   [/^(\d[\d,]*) أصل مصنف حرج الخطورة · (\d[\d,]*) ثغرة قيد المعالجة$/, (m, a, b) => `${a} assets marked critical · ${b} findings in progress`],
   [/^(\d[\d,]*) حرجة إجمالًا$/, (m, n) => `${n} critical in total`],
   [/^(\d[\d,]*) ثغرة مفتوحة إجمالًا$/, (m, n) => `${n} open findings in total`],
+  [/^(\d[\d,]*) ثغرة مفتوحة$/, (m, n) => `${n} open findings`],
+  [/^ثغرة واحدة مفتوحة$/, () => 'one open finding'],
   [/^(\d[\d,]*) قاعدة تحت الفحص$/, (m, n) => `${n} databases under scan`],
   [/^(\d[\d,]*) جهازًا مُدارًا$/, (m, n) => `${n} managed devices`],
   [/^تغطية فحص (\d[\d,]*)%$/, (m, p) => `${p}% scan coverage`],
   [/^(\d{1,2}) (ص|م) — (\d{1,2}) (ص|م)$/, (m, a, ap, b, bp) => `${a} ${ap === 'ص' ? 'am' : 'pm'} - ${b} ${bp === 'ص' ? 'am' : 'pm'}`],
   [/^(الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت) (\d+) (\S+)$/, (m, wd, d, mon) => `${WEEKDAYS_EN[['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'].indexOf(wd)]} ${d} ${MONTHS_EN_SHORT[MONTHS_AR.indexOf(mon)] || mon}`],
   [/^(.*) · © (\d{4}) حصن$/, (m, head, y) => `${core(head) || head} · © ${y} Hisn`],
+  [/^© (\d{4}) حصن$/, (m, y) => `© ${y} Hisn`],
 ];
 
 const ARABIC_INDIC = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9', '٪': '%' };
@@ -301,6 +304,7 @@ export function localize(html, lang) {
 
   out = out.replace(/>([^<>]+)</g, (m, text) => `>${translateText(text)}<`);
   out = out.replace(/(placeholder|title|aria-label|alt)="([^"]*)"/g, (m, attr, value) => `${attr}="${escAttr(translateText(value))}"`);
+  out = out.replace(/(<meta name="description" content=")([^"]*)(")/g, (m, a, value, c) => `${a}${escAttr(translateText(value))}${c}`);
   out = latinDigits(out);
 
   out = out.replace(/\u0000BLOCK(\d+)\u0000/g, (m, i) => blocks[Number(i)]);

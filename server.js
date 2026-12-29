@@ -18,7 +18,20 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const PORT = Number(process.env.PORT || 3000);
 
-if (!isSeeded()) { seedDatabase(); console.log('seeded demo database'); }
+if (!isSeeded()) { seedDatabase(); console.log('seeded the database'); }
+
+// Boot migration: earlier builds wrote a "demo data for display" line into
+// settings. A fresh install no longer seeds it; an existing database is
+// cleared here so the line cannot survive an upgrade.
+try {
+  const footerRow = one("SELECT value FROM settings WHERE key = 'footer_note'");
+  if (footerRow && /بيانات تجريبية|demo data/i.test(String(footerRow.value || ''))) {
+    run("UPDATE settings SET value = '' WHERE key = 'footer_note'");
+    console.log('cleared the demo-data footer line');
+  }
+} catch (e) {
+  console.error(e);
+}
 
 const MIME = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon' };
 
