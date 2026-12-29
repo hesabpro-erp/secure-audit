@@ -79,9 +79,9 @@ export function assetsPage({ user, rows, stats, kinds, opts, filters }) {
   <div class="card"><div class="card-body">
     <form class="filter-bar" method="get" action="/app/assets">
       <input name="q" value="${esc(filters.q)}" placeholder="ابحث بالاسم أو الكود أو عنوان IP" />
-      <select name="kind"><option value="">كل الأنواع</option>${opts.kinds.map((k) => `<option${filters.kind === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
-      <select name="env"><option value="">كل البيئات</option>${opts.envs.map((k) => `<option${filters.env === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
-      <select name="status"><option value="">كل الحالات</option>${opts.statuses.map((k) => `<option${filters.status === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
+      <select name="kind"><option value="">كل الأنواع</option>${opts.kinds.map((k) => `<option value="${esc(k)}"${filters.kind === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
+      <select name="env"><option value="">كل البيئات</option>${opts.envs.map((k) => `<option value="${esc(k)}"${filters.env === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
+      <select name="status"><option value="">كل الحالات</option>${opts.statuses.map((k) => `<option value="${esc(k)}"${filters.status === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
       <button class="btn" type="submit">تصفية</button>
       <a class="btn btn-outline" href="/app/assets">إعادة ضبط</a>
     </form>
@@ -159,8 +159,8 @@ export function checksPage({ user, rows, stats, opts, filters }) {
   </div>
   <div class="card"><div class="card-body">
     <form class="filter-bar" method="get" action="/app/checks">
-      <select name="kind"><option value="">كل أنواع الفحص</option>${opts.kinds.map((k) => `<option${filters.kind === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
-      <select name="status"><option value="">كل الحالات</option>${['chk:done', 'chk:running', 'chk:failed'].map((k) => `<option${filters.status === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
+      <select name="kind"><option value="">كل أنواع الفحص</option>${opts.kinds.map((k) => `<option value="${esc(k)}"${filters.kind === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
+      <select name="status"><option value="">كل الحالات</option>${['chk:done', 'chk:running', 'chk:failed'].map((k) => `<option value="${esc(k)}"${filters.status === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
       <button class="btn" type="submit">تصفية</button>
       <a class="btn btn-outline" href="/app/checks">إعادة ضبط</a>
     </form>
@@ -184,7 +184,7 @@ export function checksPage({ user, rows, stats, opts, filters }) {
   return adminShell({ user, title: 'الفحوصات', active: '/app/checks', content });
 }
 
-export function findingsPage({ user, rows, stats, sev, opts, filters }) {
+export function findingsPage({ user, rows, total = rows.length, stats, sev, opts, filters }) {
   const content = `
   <div class="kpi-grid">
     ${kpi('إجمالي الثغرات', num(stats.total), `${num(stats.fixed)} تم إصلاحها`)}
@@ -195,8 +195,8 @@ export function findingsPage({ user, rows, stats, sev, opts, filters }) {
   <div class="card"><div class="card-body">
     <form class="filter-bar" method="get" action="/app/findings">
       <input name="q" value="${esc(filters.q)}" placeholder="ابحث بالعنوان أو المرجع أو الأصل" />
-      <select name="severity"><option value="">كل الخطورات</option>${opts.severities.map((k) => `<option${filters.severity === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
-      <select name="status"><option value="">كل الحالات</option>${opts.statuses.map((k) => `<option${filters.status === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
+      <select name="severity"><option value="">كل الخطورات</option>${opts.severities.map((k) => `<option value="${esc(k)}"${filters.severity === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
+      <select name="status"><option value="">كل الحالات</option>${opts.statuses.map((k) => `<option value="${esc(k)}"${filters.status === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
       <button class="btn" type="submit">تصفية</button>
       <a class="btn btn-outline" href="/app/findings">إعادة ضبط</a>
       <a class="btn btn-cta" href="/app/findings/new">ثغرة جديدة</a>
@@ -207,7 +207,7 @@ export function findingsPage({ user, rows, stats, sev, opts, filters }) {
       <h3>الثغرات</h3>
       <span class="muted" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         ${sev.map((s) => `${sevChip(s.severity)} <span class="cell-muted">${num(s.n)}</span>`).join(' ')}
-        <span class="cell-muted">· ${num(rows.length)} صف</span>
+        <span class="cell-muted">· ${total > rows.length ? `${num(rows.length)} من ${num(total)}` : `${num(total)} صف`}</span>
       </span>
     </div>
     <div class="table-wrap"><table class="data">
@@ -238,7 +238,7 @@ export function remediationPage({ user, rows, stats, opts, filters }) {
   </div>
   <div class="card"><div class="card-body">
     <form class="filter-bar" method="get" action="/app/remediation">
-      <select name="status"><option value="">كل الحالات</option>${opts.statuses.map((k) => `<option${filters.status === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
+      <select name="status"><option value="">كل الحالات</option>${opts.statuses.map((k) => `<option value="${esc(k)}"${filters.status === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
       <button class="btn" type="submit">تصفية</button>
       <a class="btn btn-outline" href="/app/remediation">إعادة ضبط</a>
     </form>

@@ -321,7 +321,7 @@ const server = http.createServer(async (req, res) => {
       if (pathname === '/app/findings') {
         const filters = { q: url.searchParams.get('q') || '', severity: url.searchParams.get('severity') || '', status: url.searchParams.get('status') || '' };
         sendHtml(res, admin.findingsPage({
-          user, rows: q.findings({ ...filters, limit: 30 }), stats: q.findingStats(), sev: q.severityBreakdown(),
+          user, rows: q.findings({ ...filters, limit: 30 }), total: q.findingsTotal(filters), stats: q.findingStats(), sev: q.severityBreakdown(),
           opts: { severities: ['sev:critical', 'sev:high', 'sev:medium', 'sev:low'], statuses: ['fst:open', 'fst:fixing', 'fst:fixed', 'fst:accepted'] }, filters,
         }));
         return;

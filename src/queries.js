@@ -85,6 +85,15 @@ export function findings({ severity = '', status = '', q = '', limit = 30 } = {}
     ${w.length ? 'WHERE ' + w.join(' AND ') : ''}
     ORDER BY CASE f.severity WHEN 'sev:critical' THEN 0 WHEN 'sev:high' THEN 1 WHEN 'sev:medium' THEN 2 ELSE 3 END, f.discovered_at DESC LIMIT ?`, ...a, limit);
 }
+export function findingsTotal({ severity = '', status = '', q = '' } = {}) {
+  const w = []; const a = [];
+  if (severity) { w.push('f.severity = ?'); a.push(severity); }
+  if (status) { w.push('f.status = ?'); a.push(status); }
+  if (q) { w.push('(f.title LIKE ? OR f.ref LIKE ? OR s.name LIKE ?)'); a.push(`%${q}%`, `%${q}%`, `%${q}%`); }
+  return one(`SELECT count(*) AS n FROM findings f JOIN assets s ON s.id = f.asset_id
+    ${w.length ? 'WHERE ' + w.join(' AND ') : ''}`, ...a).n;
+}
+
 export function findingStats() {
   return {
     total: one('SELECT count(*) AS n FROM findings').n,
