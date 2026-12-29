@@ -45,3 +45,15 @@ Base: commit 5dc0f35. Live: https://secure-audit.onrender.com (owner app /app, p
 4. Charts: 3 labels (first/mid/last via same helper as tooltip), legend naming both series, per-bar tooltip — landing hero AND dashboard.
 5. Phone apps /m/agent /m/client, width sweep 375/768/1280/1920 with scrollWidth numbers, EN + AR.
 6. Last, if run remains: real CVEs per finding template (NVD-checked, CVSS from the record, blank where none).
+
+## Run 2 progress (commit bceba8c)
+- i18n-data.js: DATA_EN with every seeded data string (kinds, 20 asset bases, 6 check names, 12 finding titles, 8 actions, 6 risk titles, 6 analysts + roles + teams, integration kinds/statuses, record statuses) + MONTH_WORDS.
+- i18n.js core(): exact map -> indexed map with Latin digits -> month/year -> patterns -> "Monthly security report — X" -> "known base name + number" -> ' · ' segment composition (recursive). This makes composed rows like "خادم ويب · إنتاج · AST-1015" translate without 434 separate entries.
+- Measured with a puppeteer text-node sweep over /, /login, all 11 admin screens and both phone apps in EN: 434 unique Arabic strings -> 1, the toggle label "عربي" (intentional).
+- EN width sweep: /, /app, /app/findings at 375/768/1280/1920 - scrollWidth == viewport, overflow 0, body dir ltr, html lang en, arabicTokens 0-1.
+- Screenshots: 41-landing-en, 42-dashboard-en, 43-findings-en, 44-mobile-agent-en (viewport 1278x899).
+
+## Known defects seen in the frames, not yet fixed
+- Findings table: reference column wraps ("FND-1203" over two lines) and CVE column wraps ("CVE-2025-2371"). Needs the atomic-reference rule.
+- Landing hero chart: no axis labels, no legend. Dashboard chart: a label on every bar.
+- No logo mark yet (text wordmark "Hisn"). No create/delete anywhere.
