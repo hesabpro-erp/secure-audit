@@ -210,7 +210,7 @@ const server = http.createServer(async (req, res) => {
         if (linked > 0) {
           sendHtml(res, noticePage({
             user, heading: 'مش ممكن نحذف الأصل', backHref: '/app/assets', backLabel: 'رجوع للأصول',
-            message: `الأصل ${a.name} عليه ${linked} ثغرة مسجلة. اقفلهم أو انقلهم لأصل تاني الأول.`,
+            message: `الأصل ${a.name} عليه ${linked === 1 ? 'ثغرة واحدة مسجلة' : `${linked} ثغرات مسجلة`}. اقفلهم أو انقلهم لأصل تاني الأول.`,
           }), 409);
           return;
         }
