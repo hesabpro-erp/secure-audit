@@ -57,3 +57,14 @@ Base: commit 5dc0f35. Live: https://secure-audit.onrender.com (owner app /app, p
 - Findings table: reference column wraps ("FND-1203" over two lines) and CVE column wraps ("CVE-2025-2371"). Needs the atomic-reference rule.
 - Landing hero chart: no axis labels, no legend. Dashboard chart: a label on every bar.
 - No logo mark yet (text wordmark "Hisn"). No create/delete anywhere.
+
+## Run 3 (commits bceba8c -> 5babdbe)
+Done: charts (3 marks + legend + one colour) on landing and dashboard; warning badge colour; ref/CVE nowrap (verified 0 of 50 cells wrap, measured with text-range line counts); logo mark + lockup; KPI hints that reconcile (412 = 334+38+26+14; 264 = 188+41+21+14) with the two overlapping facts moved to a note; KPI labels capitalised; CRUD for findings and accounts with server-rendered confirm, asset delete refusal (409 + count), not-found 404, self-delete and last-admin guards. New file src/views/forms.js (confirmPage, noticePage, findingFormPage). New queries: assetOptions, nextFindingRef, createFinding, findingById, deleteFinding, assetById, findingsForAsset, deleteAsset, userById, userByEmail, adminCount, createUser, deleteUser.
+Schema gotcha: users has analyst_id and client_id (NOT customer_id).
+Seed facts for CVE work: 12 finding-title templates, 6 check names, 20 asset names, 6 risk titles, 8 remediation actions; CVE ids invented as CVE-2025-<random 1000-9999> on ~60% of rows and CVSS derived from the severity bucket.
+
+## Still open
+1. Phone apps' own actions (/m/agent, /m/client) — not audited for the five delete rules or for CRUD.
+2. Arabic width sweep 375/768/1280/1920 with documentElement.scrollWidth + body.scrollWidth reported per page (RTL rule: viewport captures only, never full-page).
+3. CVEs last, only if run remains: real NVD-checked ids matching each of the 12 finding templates, CVSS from the record, blank where none.
+4. Five delete rules not yet checked on help-desk and farm-os (row control, named confirm, refusal on referenced records, not-found, self/last-admin guards).
