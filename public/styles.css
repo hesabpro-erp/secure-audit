@@ -528,3 +528,33 @@ table.data tbody tr:hover { background: #fbfbff; }
    lines and, on an RTL page carrying English words, the count lands first. */
 .chip { white-space: nowrap; }
 .sev-pair { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+
+/* layout-fix: stacked tables fit their card and collapse at tablet width */
+@media (max-width: 900px) {
+  .table-wrap { overflow: visible; }
+  table.data thead { display: none; }
+  table.data, table.data tbody, table.data tr, table.data td { display: block; width: 100%; }
+  table.data tr { border: 1px solid var(--line); border-radius: 12px; margin: 10px 12px; padding: 4px 0; background: #fff; }
+  table.data td { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 8px 14px; border-bottom: 1px dashed var(--line); text-align: end; min-width: 0; }
+  table.data td:last-child { border-bottom: 0; }
+  table.data td::before { content: attr(data-label); font-size: 11.5px; font-weight: 700; color: var(--muted);
+    text-align: start; flex: none; }
+  table.data td:not([data-label])::before { display: none; }
+  table.data td.ta-end { justify-content: flex-start; }
+  table.data td.ta-end::before { display: none; }
+  table.data .cell-strong { min-width: 0; }
+  table.data tr { width: auto; }
+  table.data tr { width: auto; }
+}
+
+/* layout-fix: desktop tables fit their card instead of scrolling inside it */
+@media (min-width: 901px) {
+  .table-wrap table, .table-wrap table.data, .table-wrap table.table, .table-wrap .data { min-width: 0; width: 100%; }
+  .table-wrap table th, .table-wrap table td,
+  .table-wrap table.data th, .table-wrap table.data td,
+  .table-wrap table.table th, .table-wrap table.table td { white-space: normal; }
+  .table-wrap th.money, .table-wrap td.money, .table-wrap .money, .table-wrap .nowrap,
+  .table-wrap table.data th.money, .table-wrap table.data td.money { white-space: nowrap; }
+  .table-wrap .cell-strong, .table-wrap table.data .cell-strong { min-width: 0; }
+}
