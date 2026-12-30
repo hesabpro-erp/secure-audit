@@ -1,5 +1,5 @@
 import { esc, icon, adminShell, pager } from './layout.js';
-import { num, pct, arShortDate, arDay } from '../format.js';
+import { num, pct, arShortDate, arDay, arCount } from '../format.js';
 import { pageOf } from '../pager.js';
 import { getLang } from '../i18n.js';
 
@@ -396,7 +396,7 @@ export function adminPage({ user, settings, accounts, flash, error }) {
       </div>
     </section>
     <section class="card">
-      <div class="card-head"><h3>مستخدمو النظام</h3><span class="muted">${num(accounts.length)} حساب</span></div>
+      <div class="card-head"><h3>مستخدمو النظام</h3><span class="muted">${getLang() === 'en' ? `${num(accounts.length)} accounts` : esc(arCount(accounts.length, 'حساب', 'حسابان', 'حسابات', 'حساب'))}</span></div>
       <div class="card-body">
         <form class="form-grid" method="post" action="/app/admin/users">
           <label class="field"><span>الاسم</span><input name="name" required /></label>
